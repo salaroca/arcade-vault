@@ -1,5 +1,16 @@
 {
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__playwright__browser_take_screenshot",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); filename=$(echo \"$input\" | jq -r '.tool_input.filename // empty'); mkdir -p .playwright-screenshots; if [ -z \"$filename\" ]; then ts=$(date +%Y-%m-%dT%H-%M-%S); new_filename=\".playwright-screenshots/screenshot-${ts}.png\"; else new_filename=\".playwright-screenshots/$(basename \"$filename\")\"; fi; updated=$(echo \"$input\" | jq --arg f \"$new_filename\" '.tool_input | .filename = $f'); echo \"{\\\"hookSpecificOutput\\\": {\\\"hookEventName\\\": \\\"PreToolUse\\\", \\\"updatedInput\\\": $updated}}\""
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit",

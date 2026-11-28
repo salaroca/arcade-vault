@@ -10,7 +10,9 @@ const H = 600;
 const keys = {};
 const justPressed = {};
 
+const GAME_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 window.addEventListener("keydown", (e) => {
+  if (GAME_KEYS.has(e.code)) e.preventDefault();
   if (!keys[e.code]) justPressed[e.code] = true;
   keys[e.code] = true;
 });

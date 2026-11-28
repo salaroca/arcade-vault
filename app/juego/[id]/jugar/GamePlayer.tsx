@@ -140,7 +140,13 @@ export default function GamePlayer({ id }: { id: string }) {
               id="av-game-canvas"
               width={800}
               height={600}
-              style={{ maxWidth: "100%", display: "block" }}
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                display: "block",
+              }}
             />
           ) : (
             <div className="game-arena">
