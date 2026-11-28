@@ -24,7 +24,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const isAsteroides = id === "asteroides";
 
   const [score, setScore] = useState(0);
-  const [lives] = useState(3);
+  const [lives, setLives] = useState(3);
   const [level, setLevel] = useState(1);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
@@ -32,14 +32,15 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (over || paused) return;
+    if (over || paused || isAsteroides) return;
     const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
-  }, [over, paused]);
+  }, [over, paused, isAsteroides]);
 
   useEffect(() => {
+    if (isAsteroides) return;
     if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
-  }, [score]);
+  }, [score, isAsteroides]);
 
   useEffect(() => {
     if (!isAsteroides) return;
@@ -55,19 +56,34 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
 
   useEffect(() => {
     if (!isAsteroides) return;
-    const handler = (e: Event) => {
+    const onGameOver = (e: Event) => {
       const ev = e as CustomEvent<{ score: number }>;
       setScore(ev.detail.score);
       setOver(true);
     };
-    window.addEventListener("av:gameover", handler);
-    return () => window.removeEventListener("av:gameover", handler);
+    const onScoreUpdate = (e: Event) => {
+      const ev = e as CustomEvent<{ score: number }>;
+      setScore(ev.detail.score);
+    };
+    const onLivesUpdate = (e: Event) => {
+      const ev = e as CustomEvent<{ lives: number }>;
+      setLives(ev.detail.lives);
+    };
+    window.addEventListener("av:gameover", onGameOver);
+    window.addEventListener("av:scoreupdate", onScoreUpdate);
+    window.addEventListener("av:livesupdate", onLivesUpdate);
+    return () => {
+      window.removeEventListener("av:gameover", onGameOver);
+      window.removeEventListener("av:scoreupdate", onScoreUpdate);
+      window.removeEventListener("av:livesupdate", onLivesUpdate);
+    };
   }, [isAsteroides]);
 
   const endGame = () => setOver(true);
 
   const restart = () => {
     setScore(0);
+    setLives(3);
     setLevel(1);
     setPaused(false);
     setOver(false);
@@ -102,7 +118,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   if (!game) return null;
 
   return (
-    <div className="av-player-layout">
+    <div className={leaderboard ? "av-player-layout" : undefined}>
       <div className="av-player fade-in">
         <div className="player-hud">
           <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
@@ -126,13 +142,13 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
             </div>
           </div>
           <div className="hud-actions">
-            <button className="btn yellow" onClick={togglePause}>
+            <button className="btn yellow" tabIndex={-1} onClick={togglePause}>
               {paused ? "REANUDAR" : "PAUSA"}
             </button>
-            <button className="btn magenta" onClick={endGame}>
+            <button className="btn magenta" tabIndex={-1} onClick={endGame}>
               FIN
             </button>
-            <button className="btn ghost" onClick={() => router.push(`/juego/${id}`)}>
+            <button className="btn ghost" tabIndex={-1} onClick={() => router.push(`/juego/${id}`)}>
               SALIR
             </button>
           </div>

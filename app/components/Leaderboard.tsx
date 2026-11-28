@@ -1,29 +1,10 @@
-import { createClient } from "../../lib/supabase/server";
-import { getLeaderboard } from "../../lib/supabase/scores";
+import { getLeaderboard } from "../../lib/supabase/scores-server";
 
 interface LeaderboardProps {
   game?: string;
 }
 
 export default async function Leaderboard({ game }: LeaderboardProps) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return (
-      <div className="lb-wrap">
-        <div className="lb-head">{game ? `TOP 10 — ${game.toUpperCase()}` : "RANKING GLOBAL"}</div>
-        <div className="lb-locked">
-          <span className="pixel" style={{ fontSize: 10, letterSpacing: "0.14em" }}>
-            🔒 INICIA SESIÓN PARA VER EL RANKING
-          </span>
-        </div>
-      </div>
-    );
-  }
-
   const scores = await getLeaderboard(game);
 
   return (
