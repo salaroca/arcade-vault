@@ -1,6 +1,6 @@
 # SPEC 04 — Integración base de Supabase
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-11-28
 > **Objective:** Instalar y configurar el cliente de Supabase en el proyecto Next.js para que futuros specs puedan consumir Auth y DB sin repetir la infraestructura base.

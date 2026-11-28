@@ -1,6 +1,6 @@
 # SPEC 03 — Envío de correo desde formulario de contacto (Resend)
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 02
 > **Date:** 2026-11-25
 > **Objective:** Conectar el formulario de contacto de `/acerca` a Resend vía una API route de Next.js para enviar emails reales al administrador.
