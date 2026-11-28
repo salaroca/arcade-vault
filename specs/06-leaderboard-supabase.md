@@ -1,6 +1,6 @@
 # SPEC 06 — Leaderboard con Supabase
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 04, SPEC 05
 > **Date:** 2026-11-28
 > **Objective:** Crear la tabla `scores` en Supabase, guardar puntuaciones desde el modal de game-over de Asteroides, y mostrar un leaderboard global + por juego integrado en home y en la página del juego, visible solo para usuarios autenticados.
