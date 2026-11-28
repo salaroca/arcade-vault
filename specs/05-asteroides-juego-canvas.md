@@ -1,6 +1,6 @@
 # SPEC 05 — Integración del juego Asteroides en canvas
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-11-28
 > **Objective:** Integrar el juego Asteroides (canvas HTML5 vanilla) en la plataforma Next.js, reemplazando el placeholder animado de `GamePlayer` con el canvas real, y conectar game-over y pausa al shell de React.

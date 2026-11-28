@@ -1,6 +1,6 @@
 # SPEC 02 — Páginas Home y Acerca de
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-11-23
 > **Objective:** Implementar la landing page (`/`) y la página About + Contacto (`/acerca`) portando los templates de `references/templates/home-about/`, reubicar la Biblioteca a `/biblioteca` y actualizar el Nav.
