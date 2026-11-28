@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "../../../context/UserContext";
 import { GAMES } from "../../../data/games";
+import { saveScore as saveScoreToSupabase } from "../../../../lib/supabase/scores";
 
 declare global {
   interface Window {
@@ -79,6 +80,9 @@ export default function GamePlayer({ id }: { id: string }) {
       all.push({ game: id, score, name, at: Date.now() });
       localStorage.setItem("av_scores", JSON.stringify(all));
     } catch {}
+    saveScoreToSupabase(id, score, name).catch((e) =>
+      console.error("[scores] Supabase insert failed:", e)
+    );
     setSaved(true);
   };
 
