@@ -5,10 +5,22 @@ import { useRouter } from "next/navigation";
 import { useUser } from "../../../context/UserContext";
 import { GAMES } from "../../../data/games";
 
+declare global {
+  interface Window {
+    AV_ASTEROIDES?: {
+      pause(): void;
+      resume(): void;
+      restart(): void;
+      destroy(): void;
+    };
+  }
+}
+
 export default function GamePlayer({ id }: { id: string }) {
   const router = useRouter();
   const { user } = useUser();
   const game = GAMES.find((g) => g.id === id);
+  const isAsteroides = id === "asteroides";
 
   const [score, setScore] = useState(0);
   const [lives] = useState(3);
@@ -20,16 +32,36 @@ export default function GamePlayer({ id }: { id: string }) {
 
   useEffect(() => {
     if (over || paused) return;
-    const t = setInterval(
-      () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
-      220
-    );
+    const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
   }, [over, paused]);
 
   useEffect(() => {
     if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
   }, [score]);
+
+  useEffect(() => {
+    if (!isAsteroides) return;
+    if (document.querySelector('script[src*="asteroides"]')) return;
+    const script = document.createElement("script");
+    script.src = "/games/asteroides/game.js";
+    document.body.appendChild(script);
+    return () => {
+      window.AV_ASTEROIDES?.destroy();
+      document.body.removeChild(script);
+    };
+  }, [isAsteroides]);
+
+  useEffect(() => {
+    if (!isAsteroides) return;
+    const handler = (e: Event) => {
+      const ev = e as CustomEvent<{ score: number }>;
+      setScore(ev.detail.score);
+      setOver(true);
+    };
+    window.addEventListener("av:gameover", handler);
+    return () => window.removeEventListener("av:gameover", handler);
+  }, [isAsteroides]);
 
   const endGame = () => setOver(true);
 
@@ -48,6 +80,19 @@ export default function GamePlayer({ id }: { id: string }) {
       localStorage.setItem("av_scores", JSON.stringify(all));
     } catch {}
     setSaved(true);
+  };
+
+  const togglePause = () => {
+    const next = !paused;
+    if (isAsteroides) {
+      next ? window.AV_ASTEROIDES?.pause() : window.AV_ASTEROIDES?.resume();
+    }
+    setPaused(next);
+  };
+
+  const handleRestart = () => {
+    if (isAsteroides) window.AV_ASTEROIDES?.restart();
+    restart();
   };
 
   if (!game) return null;
@@ -76,16 +121,13 @@ export default function GamePlayer({ id }: { id: string }) {
           </div>
         </div>
         <div className="hud-actions">
-          <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
+          <button className="btn yellow" onClick={togglePause}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
           <button className="btn magenta" onClick={endGame}>
             FIN
           </button>
-          <button
-            className="btn ghost"
-            onClick={() => router.push(`/juego/${id}`)}
-          >
+          <button className="btn ghost" onClick={() => router.push(`/juego/${id}`)}>
             SALIR
           </button>
         </div>
@@ -93,18 +135,24 @@ export default function GamePlayer({ id }: { id: string }) {
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor" />
-            <div className="enemy e1" />
-            <div className="enemy e2" />
-            <div className="enemy e3" />
-            <div className="player-ship" />
-          </div>
+          {isAsteroides ? (
+            <canvas
+              id="av-game-canvas"
+              width={800}
+              height={600}
+              style={{ maxWidth: "100%", display: "block" }}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor" />
+              <div className="enemy e1" />
+              <div className="enemy e2" />
+              <div className="enemy e3" />
+              <div className="player-ship" />
+            </div>
+          )}
           {paused && (
-            <div
-              className="crt-content"
-              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
-            >
+            <div className="crt-content" style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}>
               <div>
                 <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
                   EN PAUSA
@@ -126,9 +174,7 @@ export default function GamePlayer({ id }: { id: string }) {
         </div>
         <div className="crt-bottom">
           <span className="led">SEÑAL OK</span>
-          <span>
-            {game.title} · CRT-83 · 60 HZ
-          </span>
+          <span>{game.title} · CRT-83 · 60 HZ</span>
           <span>CARGA · 1MB</span>
         </div>
       </div>
@@ -143,9 +189,7 @@ export default function GamePlayer({ id }: { id: string }) {
               <div className="input-row">
                 <input
                   value={name}
-                  onChange={(e) =>
-                    setName(e.target.value.toUpperCase().slice(0, 10))
-                  }
+                  onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 10))}
                   placeholder="TUS INICIALES"
                 />
                 <button className="btn yellow" onClick={saveScore}>
@@ -156,7 +200,7 @@ export default function GamePlayer({ id }: { id: string }) {
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
             )}
             <div className="actions">
-              <button className="btn" onClick={restart}>
+              <button className="btn" onClick={handleRestart}>
                 JUGAR DE NUEVO
               </button>
               <button className="btn magenta" onClick={() => router.push("/biblioteca")}>
