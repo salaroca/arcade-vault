@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { GAMES, CATS } from "../data/games";
+import { GAMES, CATS, IMPLEMENTED } from "../data/games";
 import GameCard from "../components/GameCard";
 
 export default function Biblioteca() {
@@ -12,6 +12,7 @@ export default function Biblioteca() {
     () =>
       GAMES.filter(
         (g) =>
+          IMPLEMENTED.has(g.id) &&
           (cat === "TODOS" || g.cat === cat) &&
           g.title.toLowerCase().includes(q.toLowerCase())
       ),

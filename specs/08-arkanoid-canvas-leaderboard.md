@@ -1,6 +1,6 @@
 # SPEC 08 — Integración del juego Arkanoid en canvas con leaderboard
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07
 > **Date:** 2026-12-02
 > **Objective:** Integrar el juego Arkanoid (canvas HTML5 vanilla con spritesheet) en la plataforma Next.js, siguiendo el patrón de SPEC 05/07 para la integración canvas y SPEC 06 para el leaderboard.

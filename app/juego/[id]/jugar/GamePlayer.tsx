@@ -82,23 +82,20 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
 
   useEffect(() => {
     if (!isArkanoid) return;
-    if (document.querySelector('script[src*="arkanoid/game"]')) return;
+    if (document.querySelector('script[src*="arkanoid/levels"]')) return;
     const loadScript = (src: string, onload?: () => void) => {
       const s = document.createElement("script");
       s.src = src;
       if (onload) s.onload = onload;
       document.body.appendChild(s);
-      return s;
     };
-    let s1: HTMLScriptElement, s2: HTMLScriptElement, s3: HTMLScriptElement;
-    s1 = loadScript("/games/arkanoid/levels.js", () => {
-      s2 = loadScript("/games/arkanoid/assets/spritesheet.js", () => {
-        s3 = loadScript("/games/arkanoid/game.js");
+    loadScript("/games/arkanoid/levels.js", () => {
+      loadScript("/games/arkanoid/assets/spritesheet.js", () => {
+        loadScript("/games/arkanoid/game.js");
       });
     });
     return () => {
       window.AV_ARKANOID?.destroy();
-      [s1, s2, s3].forEach((s) => s && document.body.contains(s) && document.body.removeChild(s));
     };
   }, [isArkanoid]);
 
