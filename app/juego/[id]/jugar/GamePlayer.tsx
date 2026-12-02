@@ -202,7 +202,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
           </div>
         </div>
 
-        <div className={isTetris ? "crt crt--portrait" : "crt"}>
+        <div className="crt">
           <div className="crt-screen">
             {isAsteroides || isTetris ? (
               <canvas
@@ -218,7 +218,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
                         left: "50%",
                         transform: "translateX(-50%)",
                         height: "100%",
-                        width: "66.67%",
+                        width: "37.5%",
                         display: "block",
                       }
                     : {

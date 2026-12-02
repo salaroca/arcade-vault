@@ -4,7 +4,15 @@ import { useMemo, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { GAMES } from "../../data/games";
 
-export default function GameDetail({ id, leaderboard }: { id: string; leaderboard: ReactNode }) {
+export default function GameDetail({
+  id,
+  leaderboard,
+  liveStats,
+}: {
+  id: string;
+  leaderboard: ReactNode;
+  liveStats?: { plays: number; best: number };
+}) {
   const router = useRouter();
   const game = useMemo(() => GAMES.find((g) => g.id === id), [id]);
 
@@ -42,7 +50,9 @@ export default function GameDetail({ id, leaderboard }: { id: string; leaderboar
           <div className="stat-strip">
             <div>
               <div className="l">Partidas</div>
-              <div className="v">{game.plays}</div>
+              <div className="v">
+                {liveStats ? liveStats.plays.toLocaleString("es-ES") : game.plays}
+              </div>
             </div>
             <div>
               <div className="l">Mejor global</div>
@@ -53,7 +63,7 @@ export default function GameDetail({ id, leaderboard }: { id: string; leaderboar
                   textShadow: "0 0 6px rgba(255,0,110,0.5)",
                 }}
               >
-                {game.best.toLocaleString("es-ES")}
+                {(liveStats ? liveStats.best : game.best).toLocaleString("es-ES")}
               </div>
             </div>
             <div>

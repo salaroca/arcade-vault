@@ -793,6 +793,29 @@ a {
   filter: drop-shadow(0 0 6px rgba(0, 245, 255, 0.4));
 }
 
+.cover-tetris {
+  background: radial-gradient(circle at 50% 100%, #001a2e, #0a0a18);
+}
+.cover-tetris::after {
+  content: "";
+  position: absolute;
+  inset: 15% 20% 0 20%;
+  background:
+    linear-gradient(var(--cyan), var(--cyan)) 0 0 / 25% 20% no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) 25% 0 / 25% 20% no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) 50% 0 / 25% 20% no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) 75% 0 / 25% 20% no-repeat,
+    linear-gradient(var(--magenta), var(--magenta)) 25% 20% / 25% 20% no-repeat,
+    linear-gradient(var(--magenta), var(--magenta)) 50% 20% / 25% 20% no-repeat,
+    linear-gradient(var(--magenta), var(--magenta)) 50% 40% / 25% 20% no-repeat,
+    linear-gradient(var(--yellow), var(--yellow)) 25% 40% / 25% 20% no-repeat,
+    linear-gradient(var(--yellow), var(--yellow)) 25% 60% / 25% 20% no-repeat,
+    linear-gradient(var(--green), var(--green)) 50% 60% / 25% 20% no-repeat,
+    linear-gradient(var(--green), var(--green)) 75% 60% / 25% 20% no-repeat;
+  filter: drop-shadow(0 0 10px rgba(0, 245, 255, 0.5));
+  image-rendering: pixelated;
+}
+
 /* ===== detail screen ===== */
 .av-detail {
   display: grid;
@@ -993,7 +1016,7 @@ a {
   margin-right: auto;
 }
 .crt--portrait {
-  width: calc(clamp(300px, calc(100vh - 355px), 700px) * 3 / 4 + 48px);
+  width: calc(clamp(300px, calc(100vh - 280px), 800px) * 3 / 4 + 48px);
 }
 .crt::before {
   content: "";
@@ -1003,7 +1026,8 @@ a {
   pointer-events: none;
 }
 .crt--portrait .crt-screen {
-  width: calc(clamp(300px, calc(100vh - 355px), 700px) * 3 / 4);
+  height: clamp(300px, calc(100vh - 280px), 800px);
+  width: calc(clamp(300px, calc(100vh - 280px), 800px) * 3 / 4);
 }
 .crt-screen {
   position: relative;
