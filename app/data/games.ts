@@ -99,6 +99,17 @@ export const GAMES: Game[] = [
     plays: "6.4K",
   },
   {
+    id: "tetris",
+    title: "TETRIS",
+    short: "Encaja piezas antes de que el techo te aplaste.",
+    long: "Piezas tetrominó descienden desde el vacío digital. Rota, desliza y encástralas para limpiar líneas antes de que colmen la grilla. La velocidad escala sin piedad cada 10 líneas borradas.",
+    cat: "PUZZLE",
+    cover: "cover-tetris",
+    color: "cyan",
+    best: 0,
+    plays: "0",
+  },
+  {
     id: "duelo-pixel",
     title: "DUELO PIXEL",
     short: "Dos paletas. Una pelota. Reflejos máximos.",
