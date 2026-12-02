@@ -110,6 +110,17 @@ export const GAMES: Game[] = [
     plays: "0",
   },
   {
+    id: "arkanoid",
+    title: "ARKANOID",
+    short: "Destruye todos los bloques sin perder la pelota.",
+    long: "Una paleta digital, una pelota de plasma y un muro de bloques cromáticos. Destruye todo antes de que el vacío se trague tu última vida. Cinco niveles de velocidad creciente te esperan en la cuadrícula.",
+    cat: "ARCADE",
+    cover: "cover-arkanoid",
+    color: "magenta",
+    best: 0,
+    plays: "0",
+  },
+  {
     id: "duelo-pixel",
     title: "DUELO PIXEL",
     short: "Dos paletas. Una pelota. Reflejos máximos.",
