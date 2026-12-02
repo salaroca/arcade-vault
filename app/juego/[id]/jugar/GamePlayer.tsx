@@ -20,6 +20,12 @@ declare global {
       restart(): void;
       destroy(): void;
     };
+    AV_ARKANOID?: {
+      pause(): void;
+      resume(): void;
+      restart(): void;
+      destroy(): void;
+    };
   }
 }
 
