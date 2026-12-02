@@ -14,6 +14,12 @@ declare global {
       restart(): void;
       destroy(): void;
     };
+    AV_TETRIS?: {
+      pause(): void;
+      resume(): void;
+      restart(): void;
+      destroy(): void;
+    };
   }
 }
 
