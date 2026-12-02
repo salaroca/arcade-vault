@@ -34,12 +34,12 @@ Este skill crea primero la especificación del juego y luego la implementa paso 
 Con esa referencia, escribir el archivo de spec **antes de implementar nada**:
 
 - Determinar el número secuencial leyendo `ls specs/` y sumando uno al mayor existente (zero-padded a dos dígitos).
-- El slug es `NN-<id>-canvas-leaderboard.md` (p.ej. `07-tetris-canvas-leaderboard.md`).
+- El slug es `NN-<id>-canvas-leaderboard.md` (p.ej. `08-arkanoid-canvas-leaderboard.md`).
 - Rellenar todas las secciones del template: header, scope, data model, implementation plan, acceptance criteria, decisions, risks.
   - **Status:** `Draft` (el usuario lo cambia a `Aprobado`/`Implementado` tras revisar).
   - **Depends on:** indicar los specs de los que depende (mínimo SPEC 05 y SPEC 06 como referencia de patrón).
-  - En el **implementation plan** usar los mismos 7 pasos de la Fase 3 de este skill como base.
-  - En **decisions** documentar al menos: por qué se usa `<script>` dinámico en lugar de import ESM, si se reutiliza o no la tabla `scores` existente, si el leaderboard se muestra en la página del juego.
+  - En el **implementation plan** usar los mismos pasos de la Fase 3 de este skill como base.
+  - En **decisions** documentar al menos: por qué se usa `<script>` dinámico en lugar de import ESM, si se reutiliza o no la tabla `scores` existente, si el leaderboard se muestra en la página del juego, y si el canvas es landscape o portrait.
 - Guardar el archivo en `specs/NN-<slug>.md`.
 - Anunciar la ruta al usuario y recordarle que está en `Draft` — puede pedir cambios antes de continuar con la implementación.
 
@@ -73,7 +73,7 @@ Usa `AskUserQuestion` con estas preguntas si aún no tienes las respuestas:
 1. **Origen del JS**: ¿El juego viene de `references/started-games/<carpeta>/game.js` o hay que crearlo desde cero / traerlo de otro lado?
 2. **API de ventana**: ¿El juego original ya expone `window.AV_<ID>` con `pause/resume/restart/destroy`? Si no, habrá que añadirlo.
 3. **Eventos**: ¿El game.js ya emite `av:gameover` con `{ score }`? ¿Emite `av:scoreupdate` y `av:livesupdate`? Lista solo los que existen o que el usuario quiere añadir.
-4. **Canvas id**: ¿Cuál debe ser el `id` del elemento `<canvas>`? Recomendación: `av-<game-id>-canvas` (p.ej. `av-tetris-canvas`).
+4. **Canvas id y dimensiones**: ¿Cuál debe ser el `id` del `<canvas>`? Recomendación: `av-<game-id>-canvas`. ¿Cuáles son las dimensiones internas del canvas (`width × height`)? Un canvas landscape típico es 800×600; un canvas portrait (como Tetris) es 300×600.
 5. **Leaderboard**: ¿Mostrar el leaderboard filtrado por este juego en su página `/juego/[id]`? (Sí por defecto.)
 
 Con estas respuestas puedes ejecutar todos los pasos sin más preguntas.
@@ -100,21 +100,22 @@ Añadir una nueva entrada al array `GAMES` en `app/data/games.ts` con los campos
 - `short`: descripción corta (1 línea)
 - `long`: descripción larga (2-3 frases, estilo cyberpunk retro)
 - `cat`: categoría
-- `cover`: `"cover-<id>"` (placeholder; el usuario añade la imagen más tarde)
+- `cover`: `"cover-<id>"` (se creará la clase CSS en el Paso 2b)
 - `color`: color de acento
-- `best`: `0` (se actualizará con scores reales)
-- `plays`: `"0"` (placeholder)
+- `best`: `0` (los datos reales se leen de Supabase en tiempo real)
+- `plays`: `"0"` (ídem)
 
 Verificar: `grep '"<id>"' app/data/games.ts` devuelve la entrada.
 
-### Paso 2 — Assets públicos
+### Paso 2 — Assets públicos y cover art CSS
+
+**2a — Copiar el JS:**
 
 Si el juego viene de referencias:
 
 ```bash
 mkdir -p public/games/<id>
 cp references/started-games/<carpeta>/game.js public/games/<id>/game.js
-# Si existe favicon:
 cp references/started-games/<carpeta>/favicon.svg public/games/<id>/favicon.svg 2>/dev/null || true
 ```
 
@@ -122,42 +123,80 @@ Si no viene de referencias, crear `public/games/<id>/game.js` con la estructura 
 
 Verificar: el archivo `public/games/<id>/game.js` existe.
 
-### Paso 3 — Adaptar `public/games/<id>/game.js`
+**2b — Cover art CSS:**
 
-Tres modificaciones obligatorias al game.js (mínimas, sin refactorizar la lógica del juego):
+Añadir la clase `.cover-<id>` en `app/globals.css`, justo antes del comentario `/* ===== detail screen ===== */`. Crear un diseño CSS puro coherente con los otros covers del proyecto (gradientes, radial-gradient, formas geométricas). Ejemplo de estructura:
 
-**a) Canvas id** — Cambiar `document.getElementById('canvas')` (u otro selector) por `document.getElementById('av-<id>-canvas')`.
-
-**b) API de ventana + loop controlable** — Reemplazar las últimas líneas del archivo (el `requestAnimationFrame` inicial) con:
-
-```js
-let _animId;
-let _paused = false;
-let _gameOverFired = false;
-
-function _loop(ts) {
-  // preservar lógica de dt existente
-  if (!_paused) {
-    update(dt);  // usar el nombre real de la función update del juego
-    draw();      // usar el nombre real de la función draw del juego
-  }
-  _animId = requestAnimationFrame(_loop);
+```css
+.cover-<id > {
+  background: /* fondo oscuro temático */;
 }
-
-window.AV_<ID_UPPER> = {
-  pause()   { _paused = true; },
-  resume()  { _paused = false; },
-  restart() { _gameOverFired = false; initGame(); },  // usar el nombre real de initGame
-  destroy() { cancelAnimationFrame(_animId); },
-};
-
-initGame();
-_animId = requestAnimationFrame(_loop);
+.cover-<id > ::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: /* elementos decorativos con var(--cyan), var(--magenta), etc. */;
+  filter: drop-shadow(0 0 8px rgba(0, 245, 255, 0.4));
+}
 ```
 
-Sustituir `<ID_UPPER>` por el id en SCREAMING_SNAKE_CASE (p.ej. `serpentina` → `AV_SERPENTINA`).
+Verificar: la card del juego en `/biblioteca` muestra el cover con color.
 
-**c) Evento game-over** — En la función que termina el juego (equivalente a `killShip`/`gameOver`/etc.), justo cuando el estado pasa a game-over:
+### Paso 3 — Adaptar `public/games/<id>/game.js`
+
+Modificaciones obligatorias al game.js (mínimas, sin refactorizar la lógica del juego):
+
+**a) Canvas id** — Cambiar el selector del canvas principal al id correcto:
+
+```js
+// antes:
+const canvas = document.getElementById("canvas"); // o 'board', u otro
+// después:
+const canvas = document.getElementById("av-<id>-canvas");
+```
+
+**b) Defensive null-checks para elementos DOM externos** — Si el game.js original referencia elementos del DOM que solo existen en su HTML de referencia (HUD, overlays, botones, toggles de tema, etc.) y que NO existen en el layout Next.js, hacer todas las referencias defensivas con optional chaining o guards:
+
+```js
+// En lugar de:
+scoreEl.textContent = score;
+overlay.classList.remove("hidden");
+restartBtn.addEventListener("click", init);
+
+// Usar:
+if (scoreEl) scoreEl.textContent = score;
+overlay?.classList.remove("hidden");
+restartBtn?.addEventListener("click", init);
+```
+
+Si el juego tiene un canvas secundario (p.ej. preview de siguiente pieza), hacerlo defensivo al inicio de la función que lo usa:
+
+```js
+function drawNext() {
+  if (!nextCtx) return;
+  // ...
+}
+```
+
+Eliminar completamente cualquier código que no pueda hacerse defensivo y no sea esencial para el juego (p.ej. bloques de tema claro/oscuro, event listeners de elementos que no existen).
+
+**c) API de ventana + loop controlable** — Añadir el flag `_gameOverFired` y la API `window.AV_<ID_UPPER>`. Si el juego ya tiene su propia función de pausa, envolverla; si no, añadir la lógica al loop:
+
+```js
+let _gameOverFired = false;
+
+window.AV_<ID_UPPER> = {
+  pause()   { /* pausar el loop del juego */ },
+  resume()  { /* reanudar el loop */ },
+  restart() { _gameOverFired = false; /* reiniciar estado */ },
+  destroy() { cancelAnimationFrame(animId); },
+};
+
+// Arrancar el juego:
+init();
+```
+
+**d) Evento game-over** — En la función que termina el juego, dispatch del evento custom:
 
 ```js
 if (!_gameOverFired) {
@@ -166,21 +205,15 @@ if (!_gameOverFired) {
 }
 ```
 
-**Opcional pero recomendado — Eventos de HUD en tiempo real:**
-
-Si el juego actualiza score en cada ciclo, añadir tras cada actualización:
+**e) Eventos de HUD en tiempo real** — En la función que actualiza el marcador (`updateHUD` o equivalente), añadir al final:
 
 ```js
 window.dispatchEvent(new CustomEvent("av:scoreupdate", { detail: { score } }));
-```
-
-Si el juego tiene vidas, añadir cuando cambian:
-
-```js
+// Si el juego tiene vidas (o nivel que se quiere mostrar en el slot de vidas):
 window.dispatchEvent(new CustomEvent("av:livesupdate", { detail: { lives } }));
 ```
 
-Verificar: el archivo sigue siendo JS válido (sin errores de sintaxis).
+Verificar: `node --check public/games/<id>/game.js` sin errores de sintaxis.
 
 ### Paso 4 — Registrar el tipo global en `GamePlayer.tsx`
 
@@ -264,44 +297,62 @@ if (is<IdPascal>) {
 if (is<IdPascal>) window.AV_<ID_UPPER>?.restart();
 ```
 
-**5f — Canvas en el JSX** — Dentro del bloque `crt-screen`, ampliar el condicional:
+**5f — Canvas en el JSX** — Dentro del bloque `crt-screen`, ampliar el condicional. El CRT siempre es landscape (4:3) igual que Asteroides. Lo que cambia es cómo el canvas ocupa ese CRT:
+
+- **Canvas landscape** (ej. 800×600, ratio 4:3): llena el CRT completamente.
+- **Canvas portrait** (ej. 300×600, ratio 1:2): se centra horizontalmente dentro del CRT landscape. El ancho CSS debe ser `37.5%` del CRT para mantener bloques cuadrados (derivado de: `crt_height / 2 = crt_width × 3/8 = 37.5%`).
 
 ```tsx
 {isAsteroides || is<IdPascal> ? (
   <canvas
-    id="av-<id>-canvas"
-    width={800}
-    height={600}
-    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}
+    id={is<IdPascal> ? "av-<id>-canvas" : "av-game-canvas"}
+    width={is<IdPascal> ? <canvas_w> : 800}
+    height={is<IdPascal> ? <canvas_h> : 600}
+    style={
+      is<IdPascal> && <es_portrait>
+        ? {
+            // Canvas portrait: centrado en CRT landscape
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: "50%",
+            transform: "translateX(-50%)",
+            height: "100%",
+            width: "37.5%",
+            display: "block",
+          }
+        : {
+            // Canvas landscape: llena el CRT
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            display: "block",
+          }
+    }
   />
 ) : (
   /* placeholder existente */
 )}
 ```
 
-**5g — Flag para el score ticker** — Añadir `is<IdPascal>` a las condiciones que ya frenan el ticker de asteroides:
+**5g — Flag para el score ticker** — Añadir `is<IdPascal>` a las dos condiciones que frenan el ticker de score y el cálculo de nivel:
 
 ```ts
 if (over || paused || isAsteroides || is<IdPascal>) return;
-```
-
-Y también:
-
-```ts
+// ...
 if (isAsteroides || is<IdPascal>) return;
 ```
 
-(en el useEffect que calcula `level`).
-
 Verificar: `tsc --noEmit` sin errores.
 
-### Paso 6 — Tabla `scores` en Supabase (si no existe)
+### Paso 6 — Supabase: tabla `scores` y registro en `games`
 
-Comprobar con `mcp__supabase__list_tables` si la tabla `scores` ya existe.
+**6a — Tabla `scores`** — Comprobar con `mcp__supabase__list_tables` si ya existe.
 
-Si ya existe, saltar este paso.
+Si ya existe, saltar la migración DDL.
 
-Si no existe, aplicar la migración:
+Si no existe, aplicar:
 
 ```sql
 CREATE TABLE IF NOT EXISTS scores (
@@ -322,27 +373,40 @@ CREATE POLICY "scores_insert_anon"
   ON scores FOR INSERT TO anon, authenticated WITH CHECK (true);
 ```
 
+**6b — Registro en la tabla `games`** — Insertar siempre una fila con el id y título del nuevo juego:
+
+```sql
+INSERT INTO games (id, title)
+VALUES ('<id>', '<TITLE>')
+ON CONFLICT (id) DO NOTHING;
+```
+
+Verificar: `SELECT * FROM games WHERE id = '<id>'` devuelve la fila.
+
 ### Paso 7 — Smoke test
 
 Instrucciones para el usuario (no automatizables):
 
 1. Arrancar `next dev`.
-2. Navegar a `/juego/<id>/jugar`.
-3. Verificar que el canvas aparece y el juego responde a controles.
-4. Verificar que PAUSA congela el juego y REANUDAR lo restaura.
-5. Al llegar a game-over, el modal aparece con la puntuación real del canvas.
-6. "GUARDAR PUNTUACIÓN" escribe en `localStorage.av_scores` y en Supabase `scores`.
-7. "JUGAR DE NUEVO" reinicia sin recargar la página.
-8. El leaderboard lateral muestra las puntuaciones filtradas por `<id>`.
+2. Navegar a `/biblioteca` — verificar que la card del juego aparece con cover art CSS.
+3. Navegar a `/juego/<id>/jugar`.
+4. Verificar que el canvas aparece y el juego responde a controles.
+5. Verificar que PAUSA congela el juego y REANUDAR lo restaura.
+6. Al llegar a game-over, el modal aparece con la puntuación real del canvas.
+7. "GUARDAR PUNTUACIÓN" escribe en `localStorage.av_scores` y en Supabase `scores`.
+8. "JUGAR DE NUEVO" reinicia sin recargar la página.
+9. El leaderboard lateral muestra las puntuaciones filtradas por `<id>`.
+10. Navegar a `/juego/<id>` — verificar que "PARTIDAS" y "MEJOR GLOBAL" muestran datos reales de Supabase tras guardar al menos una puntuación.
 
 ---
 
 ## Reglas estrictas
 
-- **No modificar la lógica del juego original.** Solo añadir las tres piezas de integración: canvas id, API de ventana, evento game-over.
+- **No modificar la lógica del juego original.** Solo añadir las piezas de integración: canvas id, null-checks defensivos, API de ventana, evento game-over.
 - **No eliminar el guardado en localStorage.** Coexiste con Supabase.
 - **No tocar otros juegos ya integrados.** Las ramas condicionales son aditivas.
 - **No crear componentes nuevos.** `Leaderboard.tsx` ya es genérico; solo necesita `game="<id>"` como prop.
+- **El CRT siempre es landscape (4:3).** Para juegos portrait, el canvas se centra dentro del CRT con `width: 37.5%`. No añadir clases modificadoras al `.crt`.
 - **Si `tsc --noEmit` falla, arreglarlo antes de reportar el paso como completado.**
 - **Las respuestas al usuario deben ser en el mismo idioma que el prompt inicial.**
 
@@ -350,11 +414,14 @@ Instrucciones para el usuario (no automatizables):
 
 ## Variables de sustitución (recordatorio)
 
-| Placeholder      | Ejemplo para "serpentina"     |
-| ---------------- | ----------------------------- |
-| `<id>`           | `serpentina`                  |
-| `<IdPascal>`     | `Serpentina`                  |
-| `<ID_UPPER>`     | `SERPENTINA`                  |
-| `<carpeta>`      | `03-tetris` (carpeta en refs) |
-| `av-<id>-canvas` | `av-serpentina-canvas`        |
-| `AV_<ID_UPPER>`  | `AV_SERPENTINA`               |
+| Placeholder      | Ejemplo para "tetris"               |
+| ---------------- | ----------------------------------- |
+| `<id>`           | `tetris`                            |
+| `<IdPascal>`     | `Tetris`                            |
+| `<ID_UPPER>`     | `TETRIS`                            |
+| `<carpeta>`      | `03-tetris` (carpeta en refs)       |
+| `av-<id>-canvas` | `av-tetris-canvas`                  |
+| `AV_<ID_UPPER>`  | `AV_TETRIS`                         |
+| `<canvas_w>`     | `300` (landscape) / `800`           |
+| `<canvas_h>`     | `600`                               |
+| `<es_portrait>`  | `true` si ratio 1:2, `false` si 4:3 |
