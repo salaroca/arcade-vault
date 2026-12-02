@@ -14,6 +14,12 @@ declare global {
       restart(): void;
       destroy(): void;
     };
+    AV_TETRIS?: {
+      pause(): void;
+      resume(): void;
+      restart(): void;
+      destroy(): void;
+    };
   }
 }
 
@@ -22,6 +28,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const { user } = useUser();
   const game = GAMES.find((g) => g.id === id);
   const isAsteroides = id === "asteroides";
+  const isTetris = id === "tetris";
 
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
@@ -32,15 +39,15 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (over || paused || isAsteroides) return;
+    if (over || paused || isAsteroides || isTetris) return;
     const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
-  }, [over, paused, isAsteroides]);
+  }, [over, paused, isAsteroides, isTetris]);
 
   useEffect(() => {
-    if (isAsteroides) return;
+    if (isAsteroides || isTetris) return;
     if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
-  }, [score, isAsteroides]);
+  }, [score, isAsteroides, isTetris]);
 
   useEffect(() => {
     if (!isAsteroides) return;
@@ -53,6 +60,18 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
       document.body.removeChild(script);
     };
   }, [isAsteroides]);
+
+  useEffect(() => {
+    if (!isTetris) return;
+    if (document.querySelector('script[src*="tetris"]')) return;
+    const script = document.createElement("script");
+    script.src = "/games/tetris/game.js";
+    document.body.appendChild(script);
+    return () => {
+      window.AV_TETRIS?.destroy();
+      document.body.removeChild(script);
+    };
+  }, [isTetris]);
 
   useEffect(() => {
     if (!isAsteroides) return;
@@ -78,6 +97,31 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
       window.removeEventListener("av:livesupdate", onLivesUpdate);
     };
   }, [isAsteroides]);
+
+  useEffect(() => {
+    if (!isTetris) return;
+    const onGameOver = (e: Event) => {
+      const ev = e as CustomEvent<{ score: number }>;
+      setScore(ev.detail.score);
+      setOver(true);
+    };
+    const onScoreUpdate = (e: Event) => {
+      const ev = e as CustomEvent<{ score: number }>;
+      setScore(ev.detail.score);
+    };
+    const onLivesUpdate = (e: Event) => {
+      const ev = e as CustomEvent<{ lives: number }>;
+      setLives(ev.detail.lives);
+    };
+    window.addEventListener("av:gameover", onGameOver);
+    window.addEventListener("av:scoreupdate", onScoreUpdate);
+    window.addEventListener("av:livesupdate", onLivesUpdate);
+    return () => {
+      window.removeEventListener("av:gameover", onGameOver);
+      window.removeEventListener("av:scoreupdate", onScoreUpdate);
+      window.removeEventListener("av:livesupdate", onLivesUpdate);
+    };
+  }, [isTetris]);
 
   const endGame = () => setOver(true);
 
@@ -107,11 +151,15 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     if (isAsteroides) {
       next ? window.AV_ASTEROIDES?.pause() : window.AV_ASTEROIDES?.resume();
     }
+    if (isTetris) {
+      next ? window.AV_TETRIS?.pause() : window.AV_TETRIS?.resume();
+    }
     setPaused(next);
   };
 
   const handleRestart = () => {
     if (isAsteroides) window.AV_ASTEROIDES?.restart();
+    if (isTetris) window.AV_TETRIS?.restart();
     restart();
   };
 
@@ -156,18 +204,31 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
 
         <div className="crt">
           <div className="crt-screen">
-            {isAsteroides ? (
+            {isAsteroides || isTetris ? (
               <canvas
-                id="av-game-canvas"
-                width={800}
+                id={isTetris ? "av-tetris-canvas" : "av-game-canvas"}
+                width={isTetris ? 300 : 800}
                 height={600}
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  display: "block",
-                }}
+                style={
+                  isTetris
+                    ? {
+                        position: "absolute",
+                        top: 0,
+                        bottom: 0,
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        height: "100%",
+                        width: "37.5%",
+                        display: "block",
+                      }
+                    : {
+                        position: "absolute",
+                        inset: 0,
+                        width: "100%",
+                        height: "100%",
+                        display: "block",
+                      }
+                }
               />
             ) : (
               <div className="game-arena">
