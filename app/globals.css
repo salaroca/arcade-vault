@@ -816,6 +816,45 @@ a {
   image-rendering: pixelated;
 }
 
+.cover-arkanoid {
+  background: radial-gradient(ellipse at center, #1a0020 0%, #0a000f 100%);
+  position: relative;
+  overflow: hidden;
+}
+.cover-arkanoid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 28%;
+  transform: translateX(-50%);
+  width: 54%;
+  height: 8%;
+  background: var(--magenta);
+  border-radius: 4px;
+  box-shadow: 0 0 12px var(--magenta);
+}
+.cover-arkanoid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 60px,
+      rgba(255, 0, 255, 0.08) 60px,
+      rgba(255, 0, 255, 0.08) 61px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 20px,
+      rgba(255, 0, 255, 0.05) 20px,
+      rgba(255, 0, 255, 0.05) 21px
+    );
+  filter: drop-shadow(0 0 8px rgba(255, 0, 255, 0.4));
+}
+
 /* ===== detail screen ===== */
 .av-detail {
   display: grid;
