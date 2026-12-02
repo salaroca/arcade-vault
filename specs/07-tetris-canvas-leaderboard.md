@@ -1,6 +1,6 @@
 # SPEC 07 — Integración del juego Tetris en canvas con leaderboard
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06
 > **Date:** 2026-12-02
 > **Objective:** Integrar el juego Tetris (canvas HTML5 vanilla) en la plataforma Next.js, siguiendo el patrón de SPEC 05 para la integración canvas y SPEC 06 para el leaderboard.

@@ -992,12 +992,18 @@ a {
   margin-left: auto;
   margin-right: auto;
 }
+.crt--portrait {
+  width: calc(clamp(300px, calc(100vh - 355px), 700px) * 3 / 4 + 48px);
+}
 .crt::before {
   content: "";
   position: absolute;
   inset: 0;
   background: radial-gradient(120% 80% at 50% 30%, rgba(0, 245, 255, 0.05), transparent 60%);
   pointer-events: none;
+}
+.crt--portrait .crt-screen {
+  width: calc(clamp(300px, calc(100vh - 355px), 700px) * 3 / 4);
 }
 .crt-screen {
   position: relative;
