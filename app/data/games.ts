@@ -133,7 +133,7 @@ export const GAMES: Game[] = [
   },
 ];
 
-export const IMPLEMENTED = new Set(["asteroides", "tetris", "arkanoid"]);
+export const IMPLEMENTED = new Set(["asteroides", "tetris", "arkanoid", "serpentina"]);
 
 export const CATS: string[] = ["TODOS", "ARCADE", "PUZZLE", "SHOOTER", "VERSUS"];
 

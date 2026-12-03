@@ -37,6 +37,75 @@ export default function GameDetail({
       <div>
         <div className="detail-cover">
           <div className={`cover-bg ${game.cover}`} />
+          {game.cover === "cover-snake" && (
+            <>
+              <div
+                style={{
+                  position: "absolute",
+                  top: "12%",
+                  left: "6%",
+                  width: 55,
+                  height: 80,
+                  backgroundImage: "url('/games/serpentina/fruits.png')",
+                  backgroundSize: "1895px 221px",
+                  backgroundPosition: "-17px -68px",
+                  opacity: 0.92,
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  top: "8%",
+                  left: "38%",
+                  width: 55,
+                  height: 80,
+                  backgroundImage: "url('/games/serpentina/fruits.png')",
+                  backgroundSize: "1895px 221px",
+                  backgroundPosition: "-447px -68px",
+                  opacity: 0.92,
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  top: "15%",
+                  right: "8%",
+                  width: 75,
+                  height: 80,
+                  backgroundImage: "url('/games/serpentina/fruits.png')",
+                  backgroundSize: "1895px 221px",
+                  backgroundPosition: "-867px -68px",
+                  opacity: 0.92,
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "18%",
+                  left: "22%",
+                  width: 55,
+                  height: 80,
+                  backgroundImage: "url('/games/serpentina/fruits.png')",
+                  backgroundSize: "1895px 221px",
+                  backgroundPosition: "-533px -68px",
+                  opacity: 0.92,
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "14%",
+                  right: "14%",
+                  width: 55,
+                  height: 80,
+                  backgroundImage: "url('/games/serpentina/fruits.png')",
+                  backgroundSize: "1895px 221px",
+                  backgroundPosition: "-1393px -68px",
+                  opacity: 0.92,
+                }}
+              />
+            </>
+          )}
         </div>
         <div style={{ marginTop: 20 }} className="detail-info">
           <div className="detail-tags">
