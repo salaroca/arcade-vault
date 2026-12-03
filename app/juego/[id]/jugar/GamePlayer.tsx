@@ -26,6 +26,12 @@ declare global {
       restart(): void;
       destroy(): void;
     };
+    AV_SERPENTINA?: {
+      pause(): void;
+      resume(): void;
+      restart(): void;
+      destroy(): void;
+    };
   }
 }
 
