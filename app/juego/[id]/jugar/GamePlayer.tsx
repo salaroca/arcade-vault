@@ -42,6 +42,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const isAsteroides = id === "asteroides";
   const isTetris = id === "tetris";
   const isArkanoid = id === "arkanoid";
+  const isSerpentina = id === "serpentina";
 
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
@@ -52,15 +53,15 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (over || paused || isAsteroides || isTetris || isArkanoid) return;
+    if (over || paused || isAsteroides || isTetris || isArkanoid || isSerpentina) return;
     const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
-  }, [over, paused, isAsteroides, isTetris, isArkanoid]);
+  }, [over, paused, isAsteroides, isTetris, isArkanoid, isSerpentina]);
 
   useEffect(() => {
-    if (isAsteroides || isTetris || isArkanoid) return;
+    if (isAsteroides || isTetris || isArkanoid || isSerpentina) return;
     if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
-  }, [score, isAsteroides, isTetris, isArkanoid]);
+  }, [score, isAsteroides, isTetris, isArkanoid, isSerpentina]);
 
   useEffect(() => {
     if (!isAsteroides) return;
@@ -85,6 +86,25 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
       document.body.removeChild(script);
     };
   }, [isTetris]);
+
+  useEffect(() => {
+    if (!isSerpentina) return;
+    if (document.querySelector('script[src*="serpentina"]')) return;
+    const s1 = document.createElement("script");
+    s1.src = "/games/serpentina/sprites.js";
+    s1.onload = () => {
+      const s2 = document.createElement("script");
+      s2.src = "/games/serpentina/game.js";
+      document.body.appendChild(s2);
+    };
+    document.body.appendChild(s1);
+    return () => {
+      window.AV_SERPENTINA?.destroy();
+      document
+        .querySelectorAll('script[src*="serpentina"]')
+        .forEach((s) => document.body.removeChild(s));
+    };
+  }, [isSerpentina]);
 
   useEffect(() => {
     if (!isArkanoid) return;
@@ -180,6 +200,31 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     };
   }, [isArkanoid]);
 
+  useEffect(() => {
+    if (!isSerpentina) return;
+    const onGameOver = (e: Event) => {
+      const ev = e as CustomEvent<{ score: number }>;
+      setScore(ev.detail.score);
+      setOver(true);
+    };
+    const onScoreUpdate = (e: Event) => {
+      const ev = e as CustomEvent<{ score: number }>;
+      setScore(ev.detail.score);
+    };
+    const onLivesUpdate = (e: Event) => {
+      const ev = e as CustomEvent<{ lives: number }>;
+      setLives(ev.detail.lives);
+    };
+    window.addEventListener("av:gameover", onGameOver);
+    window.addEventListener("av:scoreupdate", onScoreUpdate);
+    window.addEventListener("av:livesupdate", onLivesUpdate);
+    return () => {
+      window.removeEventListener("av:gameover", onGameOver);
+      window.removeEventListener("av:scoreupdate", onScoreUpdate);
+      window.removeEventListener("av:livesupdate", onLivesUpdate);
+    };
+  }, [isSerpentina]);
+
   const endGame = () => setOver(true);
 
   const restart = () => {
@@ -214,6 +259,9 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     if (isArkanoid) {
       next ? window.AV_ARKANOID?.pause() : window.AV_ARKANOID?.resume();
     }
+    if (isSerpentina) {
+      next ? window.AV_SERPENTINA?.pause() : window.AV_SERPENTINA?.resume();
+    }
     setPaused(next);
   };
 
@@ -221,6 +269,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     if (isAsteroides) window.AV_ASTEROIDES?.restart();
     if (isTetris) window.AV_TETRIS?.restart();
     if (isArkanoid) window.AV_ARKANOID?.restart();
+    if (isSerpentina) window.AV_SERPENTINA?.restart();
     restart();
   };
 
@@ -265,17 +314,19 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
 
         <div className="crt">
           <div className="crt-screen">
-            {isAsteroides || isTetris || isArkanoid ? (
+            {isAsteroides || isTetris || isArkanoid || isSerpentina ? (
               <canvas
                 id={
                   isTetris
                     ? "av-tetris-canvas"
                     : isArkanoid
                       ? "av-arkanoid-canvas"
-                      : "av-game-canvas"
+                      : isSerpentina
+                        ? "av-serpentina-canvas"
+                        : "av-game-canvas"
                 }
-                width={isTetris ? 300 : 800}
-                height={600}
+                width={isTetris ? 300 : isSerpentina ? 480 : 800}
+                height={isTetris || isSerpentina ? 480 : 600}
                 style={
                   isTetris
                     ? {
@@ -288,13 +339,24 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
                         width: "37.5%",
                         display: "block",
                       }
-                    : {
-                        position: "absolute",
-                        inset: 0,
-                        width: "100%",
-                        height: "100%",
-                        display: "block",
-                      }
+                    : isSerpentina
+                      ? {
+                          position: "absolute",
+                          top: 0,
+                          bottom: 0,
+                          left: "50%",
+                          transform: "translateX(-50%)",
+                          height: "100%",
+                          width: "75%",
+                          display: "block",
+                        }
+                      : {
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          display: "block",
+                        }
                 }
               />
             ) : (
