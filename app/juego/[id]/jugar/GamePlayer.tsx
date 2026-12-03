@@ -20,6 +20,12 @@ declare global {
       restart(): void;
       destroy(): void;
     };
+    AV_ARKANOID?: {
+      pause(): void;
+      resume(): void;
+      restart(): void;
+      destroy(): void;
+    };
   }
 }
 
@@ -29,6 +35,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const game = GAMES.find((g) => g.id === id);
   const isAsteroides = id === "asteroides";
   const isTetris = id === "tetris";
+  const isArkanoid = id === "arkanoid";
 
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
@@ -39,15 +46,15 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (over || paused || isAsteroides || isTetris) return;
+    if (over || paused || isAsteroides || isTetris || isArkanoid) return;
     const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
-  }, [over, paused, isAsteroides, isTetris]);
+  }, [over, paused, isAsteroides, isTetris, isArkanoid]);
 
   useEffect(() => {
-    if (isAsteroides || isTetris) return;
+    if (isAsteroides || isTetris || isArkanoid) return;
     if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
-  }, [score, isAsteroides, isTetris]);
+  }, [score, isAsteroides, isTetris, isArkanoid]);
 
   useEffect(() => {
     if (!isAsteroides) return;
@@ -74,6 +81,25 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   }, [isTetris]);
 
   useEffect(() => {
+    if (!isArkanoid) return;
+    if (document.querySelector('script[src*="arkanoid/levels"]')) return;
+    const loadScript = (src: string, onload?: () => void) => {
+      const s = document.createElement("script");
+      s.src = src;
+      if (onload) s.onload = onload;
+      document.body.appendChild(s);
+    };
+    loadScript("/games/arkanoid/levels.js", () => {
+      loadScript("/games/arkanoid/assets/spritesheet.js", () => {
+        loadScript("/games/arkanoid/game.js");
+      });
+    });
+    return () => {
+      window.AV_ARKANOID?.destroy();
+    };
+  }, [isArkanoid]);
+
+  useEffect(() => {
     if (!isAsteroides) return;
     const onGameOver = (e: Event) => {
       const ev = e as CustomEvent<{ score: number }>;
@@ -122,6 +148,31 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
       window.removeEventListener("av:livesupdate", onLivesUpdate);
     };
   }, [isTetris]);
+
+  useEffect(() => {
+    if (!isArkanoid) return;
+    const onGameOver = (e: Event) => {
+      const ev = e as CustomEvent<{ score: number }>;
+      setScore(ev.detail.score);
+      setOver(true);
+    };
+    const onScoreUpdate = (e: Event) => {
+      const ev = e as CustomEvent<{ score: number }>;
+      setScore(ev.detail.score);
+    };
+    const onLivesUpdate = (e: Event) => {
+      const ev = e as CustomEvent<{ lives: number }>;
+      setLives(ev.detail.lives);
+    };
+    window.addEventListener("av:gameover", onGameOver);
+    window.addEventListener("av:scoreupdate", onScoreUpdate);
+    window.addEventListener("av:livesupdate", onLivesUpdate);
+    return () => {
+      window.removeEventListener("av:gameover", onGameOver);
+      window.removeEventListener("av:scoreupdate", onScoreUpdate);
+      window.removeEventListener("av:livesupdate", onLivesUpdate);
+    };
+  }, [isArkanoid]);
 
   const endGame = () => setOver(true);
 
@@ -154,12 +205,16 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     if (isTetris) {
       next ? window.AV_TETRIS?.pause() : window.AV_TETRIS?.resume();
     }
+    if (isArkanoid) {
+      next ? window.AV_ARKANOID?.pause() : window.AV_ARKANOID?.resume();
+    }
     setPaused(next);
   };
 
   const handleRestart = () => {
     if (isAsteroides) window.AV_ASTEROIDES?.restart();
     if (isTetris) window.AV_TETRIS?.restart();
+    if (isArkanoid) window.AV_ARKANOID?.restart();
     restart();
   };
 
@@ -204,9 +259,15 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
 
         <div className="crt">
           <div className="crt-screen">
-            {isAsteroides || isTetris ? (
+            {isAsteroides || isTetris || isArkanoid ? (
               <canvas
-                id={isTetris ? "av-tetris-canvas" : "av-game-canvas"}
+                id={
+                  isTetris
+                    ? "av-tetris-canvas"
+                    : isArkanoid
+                      ? "av-arkanoid-canvas"
+                      : "av-game-canvas"
+                }
                 width={isTetris ? 300 : 800}
                 height={600}
                 style={
