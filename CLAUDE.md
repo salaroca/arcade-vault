@@ -4,8 +4,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
-
-
 No test suite configured yet.
 
 ## Stack
@@ -15,10 +13,13 @@ No test suite configured yet.
 - **TypeScript**
 - **Tailwind CSS v4** — imported via `@import "tailwindcss"` and configured through `@theme` blocks in CSS, not `tailwind.config.js`
 - **Turbopack** in dev (CSS processed via `@tailwindcss/turbopack`)
-
+- **Supabase** — `scores` table stores game leaderboard entries (`id`, `game`, `player_name`, `score`, `created_at`)
 
 ## Skills
-Usa siempre /frontend-design para hacer interfaz de usuario. 
+
+Usa siempre `/frontend-design` para hacer interfaz de usuario.
+Usa `/add-game` para integrar un nuevo juego canvas en la plataforma.
+Usa `/spec` y `/spec-impl` para diseñar e implementar cualquier feature antes de codificar.
 
 ## Architecture
 
@@ -26,6 +27,28 @@ App Router structure under `app/`. Root layout at `app/layout.tsx` uses `LayoutP
 
 `next.config.ts` enables `agentFeedback`, `cacheComponents`, and `partialPrefetching` experimentals.
 
+### Key directories
+
+- `app/data/games.ts` — catálogo de juegos (`GAMES[]`) y `IMPLEMENTED` set con los IDs activos
+- `app/components/` — componentes compartidos (`GameCard`, `Leaderboard`, `Nav`, `MiniCard`, etc.)
+- `app/juego/[id]/` — detalle del juego; `jugar/GamePlayer.tsx` orquesta el canvas y los eventos
+- `app/salon/` — Salón de la Fama (top scores globales desde Supabase)
+- `lib/supabase/` — cliente browser (`client.ts`), servidor (`server.ts`), helpers de scores (`scores.ts`, `scores-server.ts`)
+- `public/games/` — archivos JS de cada juego canvas (`asteroides/`, `tetris/`, `arkanoid/`, `serpentina/`)
+- `specs/` — especificaciones markdown por feature (01–09 completadas)
+
+### Games
+
+Juegos registrados en `GAMES[]` (10 total). Ver catálogo completo en `@references/implemented-games.md`.
+
+### GamePlayer pattern
+
+`GamePlayer.tsx` carga el JS del juego vía `<Script>`, escucha eventos custom (`av:score`, `av:lives`, `av:level`, `av:gameover`) del canvas, y expone controles mediante `window.AV_<GAMEID>` (`pause`, `resume`, `restart`, `destroy`). Al nuevo juego hay que declarar su interfaz en el `declare global` de `GamePlayer.tsx` y añadirlo al `IMPLEMENTED` set.
+
+### Leaderboard
+
+`Leaderboard.tsx` acepta `gameId` y muestra scores reales desde Supabase (server component via `scores-server.ts`). Para juegos no implementados se usan scores generados con `seededScores()` de `games.ts`.
+
 ## Workflow
 
-This project uses **spec-driven design** via `/spec` and `/spec-impl` skills (from `Klerith/fernando-skills`). Features should be specced before implementation.
+This project uses **spec-driven design** via `/spec` and `/spec-impl` skills. Features should be specced before implementation. Specs se guardan en `specs/` con numeración secuencial (ej. `10-nuevo-feature.md`).
