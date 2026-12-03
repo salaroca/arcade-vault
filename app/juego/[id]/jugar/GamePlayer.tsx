@@ -90,15 +90,18 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   useEffect(() => {
     if (!isSerpentina) return;
     if (document.querySelector('script[src*="serpentina"]')) return;
+    let aborted = false;
     const s1 = document.createElement("script");
     s1.src = "/games/serpentina/sprites.js";
     s1.onload = () => {
+      if (aborted) return;
       const s2 = document.createElement("script");
       s2.src = "/games/serpentina/game.js";
       document.body.appendChild(s2);
     };
     document.body.appendChild(s1);
     return () => {
+      aborted = true;
       window.AV_SERPENTINA?.destroy();
       document
         .querySelectorAll('script[src*="serpentina"]')
@@ -215,17 +218,26 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
       const ev = e as CustomEvent<{ lives: number }>;
       setLives(ev.detail.lives);
     };
+    const onLevelUpdate = (e: Event) => {
+      const ev = e as CustomEvent<{ level: number }>;
+      setLevel(ev.detail.level);
+    };
     window.addEventListener("av:gameover", onGameOver);
     window.addEventListener("av:scoreupdate", onScoreUpdate);
     window.addEventListener("av:livesupdate", onLivesUpdate);
+    window.addEventListener("av:levelupdate", onLevelUpdate);
     return () => {
       window.removeEventListener("av:gameover", onGameOver);
       window.removeEventListener("av:scoreupdate", onScoreUpdate);
       window.removeEventListener("av:livesupdate", onLivesUpdate);
+      window.removeEventListener("av:levelupdate", onLevelUpdate);
     };
   }, [isSerpentina]);
 
-  const endGame = () => setOver(true);
+  const endGame = () => {
+    window.AV_SERPENTINA?.pause();
+    setOver(true);
+  };
 
   const restart = () => {
     setScore(0);

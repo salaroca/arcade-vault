@@ -1,4 +1,6 @@
 (function () {
+  if (window.AV_SERPENTINA) window.AV_SERPENTINA.destroy();
+
   const COLS = 20,
     ROWS = 20,
     CELL = 24;
@@ -10,7 +12,7 @@
   const canvas = document.getElementById("av-serpentina-canvas");
   const ctx = canvas.getContext("2d");
 
-  let snake, dir, nextDir, fruit, score, speed;
+  let snake, dir, nextDir, fruit, score, speed, lives, level, fruitsEaten, fruitsForNextLevel;
   let tickTimer = null;
   let _paused = false;
   let _gameOverFired = false;
@@ -36,6 +38,10 @@
     nextDir = { x: 1, y: 0 };
     score = 0;
     speed = 150;
+    lives = 3;
+    level = 1;
+    fruitsEaten = 0;
+    fruitsForNextLevel = 10;
     _paused = false;
     _gameOverFired = false;
     fruit = placeFood();
@@ -52,12 +58,30 @@
     dir = nextDir;
     const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
 
-    if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
-      triggerGameOver();
-      return;
+    let wrapped = false;
+    if (head.x < 0) {
+      head.x = COLS - 1;
+      wrapped = true;
+    } else if (head.x >= COLS) {
+      head.x = 0;
+      wrapped = true;
     }
+    if (head.y < 0) {
+      head.y = ROWS - 1;
+      wrapped = true;
+    } else if (head.y >= ROWS) {
+      head.y = 0;
+      wrapped = true;
+    }
+
     if (snake.some((s) => s.x === head.x && s.y === head.y)) {
-      triggerGameOver();
+      lives--;
+      window.dispatchEvent(new CustomEvent("av:livesupdate", { detail: { lives } }));
+      if (lives <= 0) {
+        triggerGameOver();
+      } else {
+        respawn();
+      }
       return;
     }
 
@@ -67,11 +91,31 @@
       score += 10;
       speed = Math.max(60, speed - 2);
       fruit = placeFood();
+      fruitsEaten++;
       window.dispatchEvent(new CustomEvent("av:scoreupdate", { detail: { score } }));
-      window.dispatchEvent(new CustomEvent("av:livesupdate", { detail: { lives: snake.length } }));
+      if (fruitsEaten >= fruitsForNextLevel) {
+        fruitsEaten = 0;
+        fruitsForNextLevel++;
+        level++;
+        lives = Math.min(6, lives + 1);
+        respawn();
+        window.dispatchEvent(new CustomEvent("av:levelupdate", { detail: { level } }));
+        window.dispatchEvent(new CustomEvent("av:livesupdate", { detail: { lives } }));
+      }
     } else {
       snake.pop();
     }
+  }
+
+  function respawn() {
+    snake = [
+      { x: 12, y: 10 },
+      { x: 11, y: 10 },
+      { x: 10, y: 10 },
+    ];
+    dir = { x: 1, y: 0 };
+    nextDir = { x: 1, y: 0 };
+    fruitsEaten = 0;
   }
 
   function triggerGameOver() {
