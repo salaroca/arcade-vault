@@ -1,6 +1,6 @@
 # SPEC 09 — Integración del juego Serpentina en canvas con leaderboard
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06, SPEC 08
 > **Date:** 2026-12-03
 > **Objective:** Implementar el juego Snake clásico (`serpentina`) con sprites de frutas en canvas 480×480, integrarlo en la plataforma Next.js siguiendo el patrón de SPEC 05/08, y conectarlo al leaderboard de Supabase de SPEC 06.
