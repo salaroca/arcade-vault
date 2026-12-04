@@ -21,6 +21,10 @@ Usa siempre `/frontend-design` para hacer interfaz de usuario.
 Usa `/add-game` para integrar un nuevo juego canvas en la plataforma.
 Usa `/spec` y `/spec-impl` para diseñar e implementar cualquier feature antes de codificar.
 
+## Agents
+
+- **`game-planner`** (`.claude/agents/game-planner.md`) — decide qué juego añadir a continuación. Analiza el catálogo, propone candidatos que llenen huecos de género/mecánica, y mantiene el backlog en `references/game-suggestions-todo.md`. Usar cuando se quiera idear o priorizar el próximo juego; para implementarlo, usar `/add-game <id>`.
+
 ## Architecture
 
 App Router structure under `app/`. Root layout at `app/layout.tsx` uses `LayoutProps<"/">` (Next 16 typed layout props). Fonts loaded via `next/font/google`.
