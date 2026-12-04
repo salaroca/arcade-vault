@@ -1,6 +1,31 @@
 const canvas = document.getElementById("av-arkanoid-canvas");
 const ctx = canvas.getContext("2d");
 
+// ===== SKIN SYSTEM =====
+// Opción A (bloques/explosiones): se reutiliza el spritesheet PNG y se recolorea
+// con ctx.filter hue-rotate según el skin activo — los 6 colores de bloque siguen
+// distinguiéndose entre sí y la legibilidad se mantiene en modo oscuro.
+// El fondo, HUD, overlays, paddle y bola se pintan con la paleta --g-* (PAL).
+function readPalette() {
+  const s = getComputedStyle(canvas);
+  return {
+    bg: s.getPropertyValue("--g-bg").trim() || "#000",
+    primary: s.getPropertyValue("--g-primary").trim() || "#00ff64",
+    secondary: s.getPropertyValue("--g-secondary").trim() || "#00cc50",
+    accent: s.getPropertyValue("--g-accent").trim() || "#ff00aa",
+    text: s.getPropertyValue("--g-text").trim() || "#fff",
+    skinId: (s.getPropertyValue("--g-skin-id").trim() || "default").replace(/["']/g, ""),
+  };
+}
+const SKIN_HUE = { default: "0deg", neon: "180deg", retro: "-60deg" };
+let PAL = readPalette();
+function currentSkinHue() {
+  return SKIN_HUE[PAL.skinId] || "0deg";
+}
+window.addEventListener("av:skinchange", () => {
+  PAL = readPalette();
+});
+
 const PADDLE_SPEED = 400;
 const BLOCK_COLS = 10;
 const BLOCK_ROWS = 6;
@@ -206,7 +231,7 @@ function update(dt) {
 function drawOverlay(message) {
   ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = PAL.text;
   ctx.font = "bold 64px monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -223,7 +248,7 @@ function drawPauseOverlay() {
   ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = PAL.text;
   ctx.font = "bold 56px monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -235,14 +260,14 @@ function drawPauseOverlay() {
   for (let i = 0; i < 5; i++) {
     const bx = PAUSE_BTN_ROW_X + i * (PAUSE_BTN_W + PAUSE_BTN_GAP);
     const isActive = i + 1 === currentLevel;
-    ctx.fillStyle = isActive ? "#f0c040" : "#444";
-    ctx.strokeStyle = "#fff";
+    ctx.fillStyle = isActive ? PAL.accent : "#444";
+    ctx.strokeStyle = PAL.text;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(bx, PAUSE_BTN_Y, PAUSE_BTN_W, PAUSE_BTN_H, 6);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = isActive ? "#000" : "#fff";
+    ctx.fillStyle = isActive ? PAL.bg : PAL.text;
     ctx.font = "bold 20px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -251,23 +276,31 @@ function drawPauseOverlay() {
 }
 
 function draw() {
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = PAL.bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  // Bloques y explosiones: spritesheet recoloreado con hue-rotate (Opción A)
+  const hue = currentSkinHue();
+  ctx.filter = `hue-rotate(${hue}) saturate(1.2)`;
   for (const block of blocks) {
     if (block.alive) drawSprite(ctx, "block_" + block.color, block.x, block.y, block.w, block.h);
   }
-
   for (const exp of explosions) {
     const frameIndex = Math.min(Math.floor((exp.elapsed / EXPLOSION_DURATION) * 4), 3);
     drawFrame(ctx, EXPLOSION_FRAMES[exp.color][frameIndex], exp.x, exp.y, exp.w, exp.h);
   }
+  ctx.filter = "none";
 
-  drawSprite(ctx, "paddle", paddle.x, paddle.y, paddle.w, paddle.h);
-  drawSprite(ctx, "ball", ball.x, ball.y, ball.w, ball.h);
+  // Paddle y bola: pintados con la paleta del skin
+  ctx.fillStyle = PAL.primary;
+  ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+  ctx.fillStyle = PAL.accent;
+  ctx.beginPath();
+  ctx.arc(ball.x + ball.w / 2, ball.y + ball.h / 2, ball.w / 2, 0, Math.PI * 2);
+  ctx.fill();
 
   if (gameState === "playing") {
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = PAL.text;
     ctx.font = "bold 18px monospace";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
@@ -276,9 +309,12 @@ function draw() {
     ctx.fillText("Nivel: " + currentLevel, canvas.width / 2, 10);
     const ballSize = 16;
     const ballSpacing = 4;
+    ctx.fillStyle = PAL.accent;
     for (let i = 0; i < lives; i++) {
       const bx = canvas.width - 10 - (lives - i) * (ballSize + ballSpacing);
-      drawSprite(ctx, "ball", bx, 10, ballSize, ballSize);
+      ctx.beginPath();
+      ctx.arc(bx + ballSize / 2, 10 + ballSize / 2, ballSize / 2, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
