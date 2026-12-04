@@ -12,6 +12,21 @@
   const canvas = document.getElementById("av-serpentina-canvas");
   const ctx = canvas.getContext("2d");
 
+  function readPalette() {
+    const s = getComputedStyle(canvas);
+    return {
+      bg: s.getPropertyValue("--g-bg").trim() || "#0a0a14",
+      bgGrid: s.getPropertyValue("--g-bg-grid").trim() || "rgba(0,255,100,0.05)",
+      primary: s.getPropertyValue("--g-primary").trim() || "#00ff64",
+      secondary: s.getPropertyValue("--g-secondary").trim() || "#00cc50",
+      accent: s.getPropertyValue("--g-accent").trim() || "#ff00aa",
+    };
+  }
+  let PAL = readPalette();
+  window.addEventListener("av:skinchange", () => {
+    PAL = readPalette();
+  });
+
   let snake, dir, nextDir, fruit, score, speed, lives, level, fruitsEaten, fruitsForNextLevel;
   let tickTimer = null;
   let _paused = false;
@@ -124,10 +139,10 @@
   }
 
   function draw() {
-    ctx.fillStyle = "#0a0a14";
+    ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.strokeStyle = "rgba(0,255,100,0.05)";
+    ctx.strokeStyle = PAL.bgGrid;
     ctx.lineWidth = 0.5;
     for (let x = 0; x <= COLS; x++) {
       ctx.beginPath();
@@ -161,7 +176,7 @@
         CELL - 4
       );
     } else {
-      ctx.fillStyle = "#ff00aa";
+      ctx.fillStyle = PAL.accent;
       ctx.fillRect(fruit.x * CELL + 4, fruit.y * CELL + 4, CELL - 8, CELL - 8);
     }
   }
@@ -171,9 +186,9 @@
       const seg = snake[i];
       const isHead = i === 0;
       const margin = isHead ? 1 : 2;
-      ctx.fillStyle = isHead ? "#00ff64" : "#00cc50";
+      ctx.fillStyle = isHead ? PAL.primary : PAL.secondary;
       if (isHead) {
-        ctx.shadowColor = "#00ff64";
+        ctx.shadowColor = PAL.primary;
         ctx.shadowBlur = 8;
       }
       ctx.beginPath();

@@ -3784,3 +3784,72 @@ a {
   border: 1px solid var(--line);
   background: var(--bg-2);
 }
+
+/* ===== SKINS DE JUEGO ===== */
+.av-skin-wrapper,
+#av-skin-wrapper {
+  display: contents;
+}
+
+.skin-default {
+  --g-skin-id: "default";
+  --g-bg: #0a0a14;
+  --g-bg-grid: rgba(255, 255, 255, 0.04);
+  --g-primary: #00ff64;
+  --g-secondary: #00cc50;
+  --g-accent: #ff00aa;
+  --g-text: #e6e9ff;
+  --g-thrust: rgba(255, 130, 0, 0.85);
+  --g-particle: rgba(255, 255, 255, 0.9);
+  --g-t-I: #4dd0e1;
+  --g-t-O: #ffd54f;
+  --g-t-T: #ba68c8;
+  --g-t-S: #81c784;
+  --g-t-Z: #e57373;
+  --g-t-J: #90caf9;
+  --g-t-L: #ffb74d;
+  --g-t-N: #9e9e9e;
+  --g-grid-line: #1a1a2e;
+}
+
+.skin-neon {
+  --g-skin-id: "neon";
+  --g-bg: #05010f;
+  --g-bg-grid: rgba(0, 245, 255, 0.05);
+  --g-primary: #00f5ff;
+  --g-secondary: #0099cc;
+  --g-accent: #ff006e;
+  --g-text: #ffffff;
+  --g-thrust: rgba(0, 245, 255, 0.9);
+  --g-particle: rgba(0, 245, 255, 0.95);
+  --g-t-I: #00f5ff;
+  --g-t-O: #ffff00;
+  --g-t-T: #cc00ff;
+  --g-t-S: #00ff88;
+  --g-t-Z: #ff0055;
+  --g-t-J: #0088ff;
+  --g-t-L: #ff8800;
+  --g-t-N: #666688;
+  --g-grid-line: #05010f;
+}
+
+.skin-retro {
+  --g-skin-id: "retro";
+  --g-bg: #0d0a00;
+  --g-bg-grid: rgba(245, 197, 66, 0.04);
+  --g-primary: #f5c542;
+  --g-secondary: #c49a28;
+  --g-accent: #e06b2c;
+  --g-text: #f5e6b2;
+  --g-thrust: rgba(224, 107, 44, 0.9);
+  --g-particle: rgba(245, 197, 66, 0.9);
+  --g-t-I: #f5c542;
+  --g-t-O: #e06b2c;
+  --g-t-T: #c49a28;
+  --g-t-S: #8bc34a;
+  --g-t-Z: #d9534f;
+  --g-t-J: #5bc0de;
+  --g-t-L: #f0ad4e;
+  --g-t-N: #7a7a5a;
+  --g-grid-line: #0d0a00;
+}

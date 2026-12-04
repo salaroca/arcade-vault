@@ -51,6 +51,14 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const [over, setOver] = useState(false);
   const [name, setName] = useState(user ? user.name : "INVITADO");
   const [saved, setSaved] = useState(false);
+  const [skin, setSkin] = useState<"default" | "neon" | "retro">("default");
+
+  useEffect(() => {
+    const wrapper = document.getElementById("av-skin-wrapper");
+    if (!wrapper) return;
+    wrapper.className = (wrapper.className.replace(/skin-\S+/, "").trim() + ` skin-${skin}`).trim();
+    window.dispatchEvent(new Event("av:skinchange"));
+  }, [skin]);
 
   useEffect(() => {
     if (over || paused || isAsteroides || isTetris || isArkanoid || isSerpentina) return;
@@ -312,6 +320,34 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
             </div>
           </div>
           <div className="hud-actions">
+            <div
+              style={{
+                display: "flex",
+                gap: 6,
+                alignItems: "center",
+                fontFamily: "var(--pixel)",
+                fontSize: 9,
+              }}
+            >
+              {(["default", "neon", "retro"] as const).map((s) => (
+                <button
+                  key={s}
+                  tabIndex={-1}
+                  onClick={() => setSkin(s)}
+                  style={{
+                    padding: "8px 10px",
+                    letterSpacing: "0.12em",
+                    background: "transparent",
+                    cursor: "pointer",
+                    border: `1px solid ${skin === s ? "var(--cyan)" : "var(--line-2)"}`,
+                    color: skin === s ? "var(--cyan)" : "var(--ink-dim)",
+                    textShadow: skin === s ? "0 0 6px rgba(0,245,255,0.5)" : "none",
+                  }}
+                >
+                  {s.toUpperCase()}
+                </button>
+              ))}
+            </div>
             <button className="btn yellow" tabIndex={-1} onClick={togglePause}>
               {paused ? "REANUDAR" : "PAUSA"}
             </button>
@@ -327,31 +363,21 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
         <div className="crt">
           <div className="crt-screen">
             {isAsteroides || isTetris || isArkanoid || isSerpentina ? (
-              <canvas
-                id={
-                  isTetris
-                    ? "av-tetris-canvas"
-                    : isArkanoid
-                      ? "av-arkanoid-canvas"
-                      : isSerpentina
-                        ? "av-serpentina-canvas"
-                        : "av-game-canvas"
-                }
-                width={isTetris ? 300 : isSerpentina ? 480 : 800}
-                height={isTetris || isSerpentina ? 480 : 600}
-                style={
-                  isTetris
-                    ? {
-                        position: "absolute",
-                        top: 0,
-                        bottom: 0,
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        height: "100%",
-                        width: "37.5%",
-                        display: "block",
-                      }
-                    : isSerpentina
+              <div id="av-skin-wrapper" className={`av-skin-wrapper skin-${skin}`}>
+                <canvas
+                  id={
+                    isTetris
+                      ? "av-tetris-canvas"
+                      : isArkanoid
+                        ? "av-arkanoid-canvas"
+                        : isSerpentina
+                          ? "av-serpentina-canvas"
+                          : "av-game-canvas"
+                  }
+                  width={isTetris ? 300 : isSerpentina ? 480 : 800}
+                  height={isTetris || isSerpentina ? 480 : 600}
+                  style={
+                    isTetris
                       ? {
                           position: "absolute",
                           top: 0,
@@ -359,18 +385,30 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
                           left: "50%",
                           transform: "translateX(-50%)",
                           height: "100%",
-                          width: "75%",
+                          width: "37.5%",
                           display: "block",
                         }
-                      : {
-                          position: "absolute",
-                          inset: 0,
-                          width: "100%",
-                          height: "100%",
-                          display: "block",
-                        }
-                }
-              />
+                      : isSerpentina
+                        ? {
+                            position: "absolute",
+                            top: 0,
+                            bottom: 0,
+                            left: "50%",
+                            transform: "translateX(-50%)",
+                            height: "100%",
+                            width: "75%",
+                            display: "block",
+                          }
+                        : {
+                            position: "absolute",
+                            inset: 0,
+                            width: "100%",
+                            height: "100%",
+                            display: "block",
+                          }
+                  }
+                />
+              </div>
             ) : (
               <div className="game-arena">
                 <div className="grid-floor" />

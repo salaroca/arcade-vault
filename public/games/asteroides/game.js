@@ -6,6 +6,39 @@
   const W = 800;
   const H = 600;
 
+  // ── Paleta de skin (CSS vars --g-*, con fallback al color original) ────────────
+  function readPalette() {
+    const s = getComputedStyle(canvas);
+    return {
+      bg: s.getPropertyValue("--g-bg").trim() || "#000",
+      primary: s.getPropertyValue("--g-primary").trim() || "#fff",
+      accent: s.getPropertyValue("--g-accent").trim() || "#0ff",
+      text: s.getPropertyValue("--g-text").trim() || "#fff",
+      thrust: s.getPropertyValue("--g-thrust").trim() || "rgba(255,130,0,0.85)",
+      particle: s.getPropertyValue("--g-particle").trim() || "rgba(255,255,255,0.9)",
+    };
+  }
+  let PAL = readPalette();
+  window.addEventListener("av:skinchange", () => {
+    PAL = readPalette();
+  });
+
+  // rgba a partir del color de partícula, respetando alpha dinámico
+  function particleStroke(alpha) {
+    const p = PAL.particle;
+    const m = p.match(/^rgba?\(([^)]+)\)$/i);
+    if (m) {
+      const parts = m[1].split(",").map((v) => v.trim());
+      return `rgba(${parts[0]},${parts[1]},${parts[2]},${alpha.toFixed(2)})`;
+    }
+    // hex fallback
+    const hex = p.replace("#", "");
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    return `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
+  }
+
   // ── Input ─────────────────────────────────────────────────────────────────────
 
   const keys = {};
@@ -60,7 +93,7 @@
     }
 
     draw() {
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = PAL.primary;
       ctx.beginPath();
       ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
       ctx.fill();
@@ -115,7 +148,7 @@
       ctx.save();
       ctx.translate(this.x, this.y);
       ctx.rotate(this.rot);
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = PAL.primary;
       ctx.lineWidth = 1.5;
       ctx.lineJoin = "round";
       ctx.beginPath();
@@ -154,12 +187,12 @@
       ctx.save();
       ctx.translate(this.x, this.y);
       ctx.rotate(Math.PI / 4);
-      ctx.strokeStyle = "#0ff";
+      ctx.strokeStyle = PAL.accent;
       ctx.lineWidth = 2;
       const r = this.radius * pulse;
       ctx.strokeRect(-r, -r, r * 2, r * 2);
       ctx.restore();
-      ctx.fillStyle = "#0ff";
+      ctx.fillStyle = PAL.accent;
       ctx.font = "bold 12px monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -236,7 +269,7 @@
       ctx.save();
       ctx.translate(this.x, this.y);
       ctx.rotate(this.angle);
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = PAL.primary;
       ctx.lineWidth = 1.5;
       ctx.lineJoin = "round";
 
@@ -255,7 +288,7 @@
         ctx.moveTo(-8, -4);
         ctx.lineTo(-8 - rand(6, 14), 0);
         ctx.lineTo(-8, 4);
-        ctx.strokeStyle = "rgba(255, 130, 0, 0.85)";
+        ctx.strokeStyle = PAL.thrust;
         ctx.stroke();
       }
 
@@ -286,7 +319,7 @@
 
     draw() {
       const alpha = this.ttl / this.life;
-      ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+      ctx.strokeStyle = particleStroke(alpha);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(this.x, this.y);
@@ -448,7 +481,7 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-Math.PI / 2);
-    ctx.strokeStyle = "#fff";
+    ctx.strokeStyle = PAL.primary;
     ctx.lineWidth = 1.2;
     ctx.lineJoin = "round";
     ctx.beginPath();
@@ -462,7 +495,7 @@
   }
 
   function drawHUD() {
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = PAL.text;
     ctx.font = "15px monospace";
 
     ctx.textAlign = "left";
@@ -475,23 +508,26 @@
 
     if (ship.tripleShot > 0) {
       ctx.textAlign = "left";
-      ctx.fillStyle = "#0ff";
+      ctx.fillStyle = PAL.accent;
       ctx.fillText(`3x  ${ship.tripleShot.toFixed(1)}s`, 14, 46);
     }
   }
 
   function drawOverlay(title, sub) {
     ctx.textAlign = "center";
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = PAL.text;
     ctx.font = "bold 46px monospace";
     ctx.fillText(title, W / 2, H / 2 - 18);
     ctx.font = "18px monospace";
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.save();
+    ctx.globalAlpha = 0.65;
+    ctx.fillStyle = PAL.text;
     ctx.fillText(sub, W / 2, H / 2 + 22);
+    ctx.restore();
   }
 
   function draw() {
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, W, H);
 
     particles.forEach((p) => p.draw());
