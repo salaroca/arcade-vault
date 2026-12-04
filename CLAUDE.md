@@ -25,6 +25,7 @@ Usa `/spec` y `/spec-impl` para diseñar e implementar cualquier feature antes d
 
 - **`game-planner`** (`.claude/agents/game-planner.md`) — decide qué juego añadir a continuación. Analiza el catálogo, propone candidatos que llenen huecos de género/mecánica, y mantiene el backlog en `references/game-suggestions-todo.md`. Usar cuando se quiera idear o priorizar el próximo juego; para implementarlo, usar `/add-game <id>`.
 - **`game-jam`** (`.claude/agents/game-jam.md`) — dado un **juego concreto** que el usuario quiere implementar, genera ≥2 specs completos (variantes de diseño) en `specs/game-jam/<game-id>/`, en formato 07/08/09 y `Status: Draft`. No inventa juegos al azar; trabaja con el juego que se le proporciona. No implementa; para implementar la variante elegida, usar `/add-game <game-id>`.
+- **`skin-designer`** (`.claude/agents/skin-designer.md`) — garantiza que cada juego tenga ≥3 skins (default, neon, retro) legibles en modo oscuro. Audita el catálogo, monta el sistema de CSS variables (`--g-*`), añade el selector en `GamePlayer.tsx` y refactoriza los colores inline de cada `game.js`. A diferencia de los otros agentes, **implementa directamente**. Usar cuando se quiera añadir, revisar o corregir los skins de los juegos.
 
 ## Architecture
 
