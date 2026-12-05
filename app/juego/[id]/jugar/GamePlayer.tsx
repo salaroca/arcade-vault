@@ -360,7 +360,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
           </div>
         </div>
 
-        <div className="crt">
+        <div className={`crt${isTetris ? " crt--portrait" : isSerpentina ? " crt--square" : ""}`}>
           <div className="crt-screen">
             {isAsteroides || isTetris || isArkanoid || isSerpentina ? (
               <div id="av-skin-wrapper" className={`av-skin-wrapper skin-${skin}`}>

@@ -1140,6 +1140,31 @@ a {
   box-shadow: 0 0 6px var(--green);
 }
 
+@media (max-width: 768px) {
+  .crt {
+    width: calc(100vw - 32px);
+    padding: 12px;
+  }
+
+  .crt-screen {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .crt--portrait .crt-screen {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .crt--square .crt-screen {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+}
+
 /* fake in-screen game */
 .game-arena {
   position: absolute;
