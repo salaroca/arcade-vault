@@ -54,28 +54,27 @@ function fireKey(key: string, code: string, type: "keydown" | "keyup") {
   window.dispatchEvent(new KeyboardEvent(type, { key, code, bubbles: true }));
 }
 
-const BTN: React.CSSProperties = {
-  minWidth: 48,
-  minHeight: 48,
-  borderRadius: 999,
-  background: "rgba(0,255,220,0.18)",
-  border: "1px solid rgba(0,255,220,0.5)",
-  color: "rgba(0,255,220,0.9)",
-  fontSize: 18,
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  pointerEvents: "auto",
-  userSelect: "none",
-  touchAction: "none",
-  cursor: "pointer",
-  padding: "0 8px",
-};
-
-function TouchBtn({ def }: { def: KeyDef }) {
+function TouchBtn({ def, size = 48 }: { def: KeyDef; size?: number }) {
+  const style: React.CSSProperties = {
+    width: size,
+    height: size,
+    borderRadius: 999,
+    background: "rgba(0,255,220,0.18)",
+    border: "1px solid rgba(0,255,220,0.5)",
+    color: "rgba(0,255,220,0.9)",
+    fontSize: size > 48 ? 22 : 18,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    userSelect: "none",
+    touchAction: "none",
+    cursor: "pointer",
+    padding: "0 8px",
+    flexShrink: 0,
+  };
   return (
     <button
-      style={BTN}
+      style={style}
       onTouchStart={(e) => {
         e.preventDefault();
         fireKey(def.key, def.code, "keydown");
@@ -88,13 +87,67 @@ function TouchBtn({ def }: { def: KeyDef }) {
   );
 }
 
-export default function TouchControls({ gameId }: { gameId: string }) {
+export default function TouchControls({
+  gameId,
+  external = false,
+}: {
+  gameId: string;
+  external?: boolean;
+}) {
   const config = GAME_CONFIGS[gameId];
   if (!config) return null;
 
   const { up, down, left, right, a, b } = config;
   const hasActions = !!(a || b);
+  const btnSize = external ? 56 : 48;
 
+  const dpad = (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: `repeat(3, ${btnSize}px)`,
+        gridAutoRows: `${btnSize}px`,
+        gap: 6,
+      }}
+    >
+      {left ? <TouchBtn def={left} size={btnSize} /> : <div />}
+      {up ? <TouchBtn def={up} size={btnSize} /> : <div />}
+      {right ? <TouchBtn def={right} size={btnSize} /> : <div />}
+      {down && (
+        <>
+          <div />
+          <TouchBtn def={down} size={btnSize} />
+        </>
+      )}
+    </div>
+  );
+
+  const actions = hasActions ? (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
+      {a && <TouchBtn def={a} size={btnSize} />}
+      {b && <TouchBtn def={b} size={btnSize} />}
+    </div>
+  ) : null;
+
+  if (external) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          padding: "12px 16px",
+          background: "rgba(5,5,7,0.95)",
+          borderTop: "1px solid rgba(0,245,255,0.12)",
+        }}
+      >
+        {dpad}
+        {actions ?? <div />}
+      </div>
+    );
+  }
+
+  // Overlay mode (inside canvas)
   return (
     <div
       style={{
@@ -108,33 +161,8 @@ export default function TouchControls({ gameId }: { gameId: string }) {
         zIndex: 10,
       }}
     >
-      {/* D-pad: [←][↑][→] / [  ][↓] */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 48px)",
-          gridAutoRows: "48px",
-          gap: 4,
-        }}
-      >
-        {left ? <TouchBtn def={left} /> : <div />}
-        {up ? <TouchBtn def={up} /> : <div />}
-        {right ? <TouchBtn def={right} /> : <div />}
-        {down && (
-          <>
-            <div />
-            <TouchBtn def={down} />
-          </>
-        )}
-      </div>
-
-      {/* Action buttons */}
-      {hasActions && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
-          {a && <TouchBtn def={a} />}
-          {b && <TouchBtn def={b} />}
-        </div>
-      )}
+      <div style={{ pointerEvents: "auto" }}>{dpad}</div>
+      {actions && <div style={{ pointerEvents: "auto" }}>{actions}</div>}
     </div>
   );
 }

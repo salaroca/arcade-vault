@@ -37,6 +37,7 @@ html,
 body {
   height: 100%;
   margin: 0;
+  overflow-x: hidden;
 }
 
 body {
@@ -277,7 +278,16 @@ a {
 
 @media (max-width: 840px) {
   .av-nav {
-    padding: 12px 16px;
+    padding: 6px 12px;
+    gap: 8px;
+  }
+  .av-nav .logo-text {
+    display: none;
+  }
+  .av-nav .auth-btn {
+    padding: 6px 12px;
+    white-space: nowrap;
+    font-size: 9px;
   }
   .av-nav .links {
     display: none;
@@ -1046,6 +1056,15 @@ a {
 .hud-actions {
   display: flex;
   gap: 10px;
+  align-items: center;
+}
+
+.hud-game-btns {
+  display: contents;
+}
+
+.mobile-game-actions {
+  display: none;
 }
 
 .crt {
@@ -1141,8 +1160,52 @@ a {
 }
 
 @media (max-width: 768px) {
+  /* Hide nav entirely while playing */
+  body.game-active .av-nav {
+    display: none !important;
+  }
+
+  .av-player {
+    padding: 0;
+    margin-top: 0;
+  }
+
+  .player-hud {
+    padding: 8px 12px;
+    margin-bottom: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  /* Lives smaller on mobile */
+  .hud-stat.lives .v {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+
+  .hud-actions {
+    gap: 6px;
+  }
+
+  /* Hide game buttons from HUD — they live below the game on mobile */
+  .hud-game-btns {
+    display: none !important;
+  }
+
+  .mobile-game-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 16px 24px;
+  }
+
+  .mobile-game-actions .btn {
+    padding: 16px 28px;
+    font-size: 11px;
+  }
+
   .crt {
-    width: calc(100vw - 32px);
+    width: 100%;
     padding: 12px;
   }
 

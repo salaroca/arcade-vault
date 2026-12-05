@@ -68,6 +68,11 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   }, []);
 
   useEffect(() => {
+    document.body.classList.add("game-active");
+    return () => document.body.classList.remove("game-active");
+  }, []);
+
+  useEffect(() => {
     const el = crtScreenRef.current;
     if (!el || !isTouch) return;
     const prevent = (e: TouchEvent) => e.preventDefault();
@@ -363,15 +368,21 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
                 </button>
               ))}
             </div>
-            <button className="btn yellow" tabIndex={-1} onClick={togglePause}>
-              {paused ? "REANUDAR" : "PAUSA"}
-            </button>
-            <button className="btn magenta" tabIndex={-1} onClick={endGame}>
-              FIN
-            </button>
-            <button className="btn ghost" tabIndex={-1} onClick={() => router.push(`/juego/${id}`)}>
-              SALIR
-            </button>
+            <div className="hud-game-btns">
+              <button className="btn yellow" tabIndex={-1} onClick={togglePause}>
+                {paused ? "REANUDAR" : "PAUSA"}
+              </button>
+              <button className="btn magenta" tabIndex={-1} onClick={endGame}>
+                FIN
+              </button>
+              <button
+                className="btn ghost"
+                tabIndex={-1}
+                onClick={() => router.push(`/juego/${id}`)}
+              >
+                SALIR
+              </button>
+            </div>
           </div>
         </div>
 
@@ -453,13 +464,26 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
                 </div>
               </div>
             )}
-            {isTouch && <TouchControls gameId={id} />}
           </div>
           <div className="crt-bottom">
             <span className="led">SEÑAL OK</span>
             <span>{game.title} · CRT-83 · 60 HZ</span>
             <span>CARGA · 1MB</span>
           </div>
+        </div>
+
+        {isTouch && <TouchControls gameId={id} external />}
+
+        <div className="mobile-game-actions">
+          <button className="btn yellow" tabIndex={-1} onClick={togglePause}>
+            {paused ? "REANUDAR" : "PAUSA"}
+          </button>
+          <button className="btn magenta" tabIndex={-1} onClick={endGame}>
+            FIN
+          </button>
+          <button className="btn ghost" tabIndex={-1} onClick={() => router.push(`/juego/${id}`)}>
+            SALIR
+          </button>
         </div>
 
         {over && (
