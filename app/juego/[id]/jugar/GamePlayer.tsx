@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "../../../context/UserContext";
 import { GAMES } from "../../../data/games";
 import { saveScore as saveScoreToSupabase } from "../../../../lib/supabase/scores";
+import TouchControls from "../../../components/TouchControls";
 
 declare global {
   interface Window {
@@ -52,6 +53,8 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const [name, setName] = useState(user ? user.name : "INVITADO");
   const [saved, setSaved] = useState(false);
   const [skin, setSkin] = useState<"default" | "neon" | "retro">("default");
+  const [isTouch, setIsTouch] = useState(false);
+  const crtScreenRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const wrapper = document.getElementById("av-skin-wrapper");
@@ -59,6 +62,18 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     wrapper.className = (wrapper.className.replace(/skin-\S+/, "").trim() + ` skin-${skin}`).trim();
     window.dispatchEvent(new Event("av:skinchange"));
   }, [skin]);
+
+  useEffect(() => {
+    setIsTouch(navigator.maxTouchPoints > 0);
+  }, []);
+
+  useEffect(() => {
+    const el = crtScreenRef.current;
+    if (!el || !isTouch) return;
+    const prevent = (e: TouchEvent) => e.preventDefault();
+    el.addEventListener("touchmove", prevent, { passive: false });
+    return () => el.removeEventListener("touchmove", prevent);
+  }, [isTouch]);
 
   useEffect(() => {
     if (over || paused || isAsteroides || isTetris || isArkanoid || isSerpentina) return;
@@ -361,7 +376,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
         </div>
 
         <div className={`crt${isTetris ? " crt--portrait" : isSerpentina ? " crt--square" : ""}`}>
-          <div className="crt-screen">
+          <div className="crt-screen" ref={crtScreenRef}>
             {isAsteroides || isTetris || isArkanoid || isSerpentina ? (
               <div id="av-skin-wrapper" className={`av-skin-wrapper skin-${skin}`}>
                 <canvas
@@ -438,6 +453,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
                 </div>
               </div>
             )}
+            {isTouch && <TouchControls gameId={id} />}
           </div>
           <div className="crt-bottom">
             <span className="led">SEÑAL OK</span>

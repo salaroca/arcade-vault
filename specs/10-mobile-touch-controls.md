@@ -1,6 +1,6 @@
 # SPEC 10 — Controles táctiles y escalado mobile en GamePlayer
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 07, SPEC 08, SPEC 09
 > **Date:** 2026-12-05
 > **Objective:** Añadir controles táctiles overlay y escalado CSS responsive al GamePlayer para que todos los juegos implementados sean jugables en dispositivos móviles con pantalla táctil.
