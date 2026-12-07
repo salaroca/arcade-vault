@@ -107,15 +107,15 @@ No requiere cambios: `{isTouch && <TouchControls gameId={id} />}` ya monta el co
 
 ## Acceptance criteria
 
-- [ ] El D-pad se renderiza como cruz con flechas SVG y hub central con gema pulsante.
-- [ ] Las direcciones no asignadas a un juego aparecen atenuadas y no despachan teclas al tocarlas.
-- [ ] Los botones de acción son círculos con letra "A" (magenta) y "B" (cian) en fuente pixel; los no asignados no se renderizan.
-- [ ] Al mantener pulsado un botón activo se dispara `keydown` continuo y muestra estado `:active` (glow + hundido).
-- [ ] El mapeo de teclas por juego es idéntico al de SPEC 10 (Asteroides, Tetris, Arkanoid, Serpentina).
-- [ ] El gamepad solo aparece en dispositivos táctiles.
-- [ ] No quedan en el CSS las clases antiguas (`touch-pad`, `dpad-btn`, `action-btn`, etc.).
-- [ ] `tsc --noEmit` sin errores.
-- [ ] Sin regresiones en escritorio.
+- [X] El D-pad se renderiza como cruz con flechas SVG y hub central con gema pulsante.
+- [X] Las direcciones no asignadas a un juego aparecen atenuadas y no despachan teclas al tocarlas.
+- [X] Los botones de acción son círculos con letra "A" (magenta) y "B" (cian) en fuente pixel; los no asignados no se renderizan.
+- [X] Al mantener pulsado un botón activo se dispara `keydown` continuo y muestra estado `:active` (glow + hundido).
+- [X] El mapeo de teclas por juego es idéntico al de SPEC 10 (Asteroides, Tetris, Arkanoid, Serpentina).
+- [X] El gamepad solo aparece en dispositivos táctiles.
+- [X] No quedan en el CSS las clases antiguas (`touch-pad`, `dpad-btn`, `action-btn`, etc.).
+- [X] `tsc --noEmit` sin errores.
+- [X] Sin regresiones en escritorio.
 
 ---
 
