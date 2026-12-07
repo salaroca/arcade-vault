@@ -46,6 +46,14 @@ const GAME_CONFIGS: Record<string, GameConfig> = {
     a: null,
     b: null,
   },
+  frogger: {
+    up: k("ArrowUp", "ArrowUp", "↑"),
+    down: k("ArrowDown", "ArrowDown", "↓"),
+    left: k("ArrowLeft", "ArrowLeft", "←"),
+    right: k("ArrowRight", "ArrowRight", "→"),
+    a: null,
+    b: null,
+  },
 };
 
 function fireKey(key: string, code: string, type: "keydown" | "keyup") {
