@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "../../../context/UserContext";
 import { GAMES } from "../../../data/games";
 import { saveScore as saveScoreToSupabase } from "../../../../lib/supabase/scores";
+import TouchControls from "../../../components/TouchControls";
 
 declare global {
   interface Window {
@@ -52,6 +53,8 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const [name, setName] = useState(user ? user.name : "INVITADO");
   const [saved, setSaved] = useState(false);
   const [skin, setSkin] = useState<"default" | "neon" | "retro">("default");
+  const [isTouch, setIsTouch] = useState(false);
+  const crtScreenRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const wrapper = document.getElementById("av-skin-wrapper");
@@ -59,6 +62,23 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     wrapper.className = (wrapper.className.replace(/skin-\S+/, "").trim() + ` skin-${skin}`).trim();
     window.dispatchEvent(new Event("av:skinchange"));
   }, [skin]);
+
+  useEffect(() => {
+    setIsTouch(navigator.maxTouchPoints > 0);
+  }, []);
+
+  useEffect(() => {
+    document.body.classList.add("game-active");
+    return () => document.body.classList.remove("game-active");
+  }, []);
+
+  useEffect(() => {
+    const el = crtScreenRef.current;
+    if (!el || !isTouch) return;
+    const prevent = (e: TouchEvent) => e.preventDefault();
+    el.addEventListener("touchmove", prevent, { passive: false });
+    return () => el.removeEventListener("touchmove", prevent);
+  }, [isTouch]);
 
   useEffect(() => {
     if (over || paused || isAsteroides || isTetris || isArkanoid || isSerpentina) return;
@@ -321,6 +341,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
           </div>
           <div className="hud-actions">
             <div
+              className="skin-selector"
               style={{
                 display: "flex",
                 gap: 6,
@@ -348,20 +369,26 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
                 </button>
               ))}
             </div>
-            <button className="btn yellow" tabIndex={-1} onClick={togglePause}>
-              {paused ? "REANUDAR" : "PAUSA"}
-            </button>
-            <button className="btn magenta" tabIndex={-1} onClick={endGame}>
-              FIN
-            </button>
-            <button className="btn ghost" tabIndex={-1} onClick={() => router.push(`/juego/${id}`)}>
-              SALIR
-            </button>
+            <div className="hud-game-btns">
+              <button className="btn yellow" tabIndex={-1} onClick={togglePause}>
+                {paused ? "REANUDAR" : "PAUSA"}
+              </button>
+              <button className="btn magenta" tabIndex={-1} onClick={endGame}>
+                FIN
+              </button>
+              <button
+                className="btn ghost"
+                tabIndex={-1}
+                onClick={() => router.push(`/juego/${id}`)}
+              >
+                SALIR
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="crt">
-          <div className="crt-screen">
+        <div className={`crt${isTetris ? " crt--portrait" : isSerpentina ? " crt--square" : ""}`}>
+          <div className="crt-screen" ref={crtScreenRef}>
             {isAsteroides || isTetris || isArkanoid || isSerpentina ? (
               <div id="av-skin-wrapper" className={`av-skin-wrapper skin-${skin}`}>
                 <canvas
@@ -375,7 +402,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
                           : "av-game-canvas"
                   }
                   width={isTetris ? 300 : isSerpentina ? 480 : 800}
-                  height={isTetris || isSerpentina ? 480 : 600}
+                  height={isTetris ? 600 : isSerpentina ? 480 : 600}
                   style={
                     isTetris
                       ? {
@@ -444,6 +471,32 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
             <span>{game.title} · CRT-83 · 60 HZ</span>
             <span>CARGA · 1MB</span>
           </div>
+        </div>
+
+        {isTouch && <TouchControls gameId={id} />}
+
+        <div className="mobile-game-actions">
+          <button className="btn yellow mga-pause" tabIndex={-1} onClick={togglePause}>
+            {paused ? "▶ REANUDAR" : "⏸ PAUSA"}
+          </button>
+          <div className="mga-skin">
+            <select
+              aria-label="Skin"
+              tabIndex={-1}
+              value={skin}
+              onChange={(e) => setSkin(e.target.value as "default" | "neon" | "retro")}
+            >
+              <option value="default">Default</option>
+              <option value="neon">Neon</option>
+              <option value="retro">Retro</option>
+            </select>
+            <span className="mga-skin-chevron" aria-hidden>
+              ⌄
+            </span>
+          </div>
+          <button className="btn ghost" tabIndex={-1} onClick={() => router.push(`/juego/${id}`)}>
+            ← SALIR
+          </button>
         </div>
 
         {over && (

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Press_Start_2P, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { UserProvider } from "./context/UserContext";
@@ -21,12 +21,14 @@ export const metadata: Metadata = {
   description: "Juega. Puntúa. Domina.",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="es"
-      className={`${pressStart.variable} ${jetbrainsMono.variable} h-full`}
-    >
+    <html lang="es" className={`${pressStart.variable} ${jetbrainsMono.variable} h-full`}>
       <body className="min-h-full flex flex-col">
         <div className="av-bg" aria-hidden="true" />
         <div className="av-noise" aria-hidden="true" />
