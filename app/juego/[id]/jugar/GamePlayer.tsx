@@ -3,43 +3,38 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "../../../context/UserContext";
-import { GAMES } from "../../../data/games";
+import { GAMES, IMPLEMENTED } from "../../../data/games";
 import { saveScore as saveScoreToSupabase } from "../../../../lib/supabase/scores";
 import TouchControls from "../../../components/TouchControls";
 
+interface AVGameControls {
+  pause(): void;
+  resume(): void;
+  restart(): void;
+  destroy(): void;
+}
+
 declare global {
   interface Window {
-    AV_ASTEROIDES?: {
-      pause(): void;
-      resume(): void;
-      restart(): void;
-      destroy(): void;
-    };
-    AV_TETRIS?: {
-      pause(): void;
-      resume(): void;
-      restart(): void;
-      destroy(): void;
-    };
-    AV_ARKANOID?: {
-      pause(): void;
-      resume(): void;
-      restart(): void;
-      destroy(): void;
-    };
-    AV_SERPENTINA?: {
-      pause(): void;
-      resume(): void;
-      restart(): void;
-      destroy(): void;
-    };
+    AV_ASTEROIDES?: AVGameControls;
+    AV_TETRIS?: AVGameControls;
+    AV_ARKANOID?: AVGameControls;
+    AV_SERPENTINA?: AVGameControls;
   }
+}
+
+// Acceso dinámico a los controles del juego por id (window.AV_<GAMEID>)
+function avControls(id: string): AVGameControls | undefined {
+  return (window as unknown as Record<string, AVGameControls | undefined>)[
+    `AV_${id.toUpperCase()}`
+  ];
 }
 
 export default function GamePlayer({ id, leaderboard }: { id: string; leaderboard?: ReactNode }) {
   const router = useRouter();
   const { user } = useUser();
   const game = GAMES.find((g) => g.id === id);
+  const implemented = IMPLEMENTED.has(id);
   const isAsteroides = id === "asteroides";
   const isTetris = id === "tetris";
   const isArkanoid = id === "arkanoid";
@@ -81,15 +76,15 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   }, [isTouch]);
 
   useEffect(() => {
-    if (over || paused || isAsteroides || isTetris || isArkanoid || isSerpentina) return;
+    if (over || paused || implemented) return;
     const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
-  }, [over, paused, isAsteroides, isTetris, isArkanoid, isSerpentina]);
+  }, [over, paused, implemented]);
 
   useEffect(() => {
-    if (isAsteroides || isTetris || isArkanoid || isSerpentina) return;
+    if (implemented) return;
     if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
-  }, [score, isAsteroides, isTetris, isArkanoid, isSerpentina]);
+  }, [score, implemented]);
 
   useEffect(() => {
     if (!isAsteroides) return;
@@ -157,98 +152,19 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   }, [isArkanoid]);
 
   useEffect(() => {
-    if (!isAsteroides) return;
+    if (!implemented) return;
     const onGameOver = (e: Event) => {
-      const ev = e as CustomEvent<{ score: number }>;
-      setScore(ev.detail.score);
+      setScore((e as CustomEvent<{ score: number }>).detail.score);
       setOver(true);
     };
     const onScoreUpdate = (e: Event) => {
-      const ev = e as CustomEvent<{ score: number }>;
-      setScore(ev.detail.score);
+      setScore((e as CustomEvent<{ score: number }>).detail.score);
     };
     const onLivesUpdate = (e: Event) => {
-      const ev = e as CustomEvent<{ lives: number }>;
-      setLives(ev.detail.lives);
-    };
-    window.addEventListener("av:gameover", onGameOver);
-    window.addEventListener("av:scoreupdate", onScoreUpdate);
-    window.addEventListener("av:livesupdate", onLivesUpdate);
-    return () => {
-      window.removeEventListener("av:gameover", onGameOver);
-      window.removeEventListener("av:scoreupdate", onScoreUpdate);
-      window.removeEventListener("av:livesupdate", onLivesUpdate);
-    };
-  }, [isAsteroides]);
-
-  useEffect(() => {
-    if (!isTetris) return;
-    const onGameOver = (e: Event) => {
-      const ev = e as CustomEvent<{ score: number }>;
-      setScore(ev.detail.score);
-      setOver(true);
-    };
-    const onScoreUpdate = (e: Event) => {
-      const ev = e as CustomEvent<{ score: number }>;
-      setScore(ev.detail.score);
-    };
-    const onLivesUpdate = (e: Event) => {
-      const ev = e as CustomEvent<{ lives: number }>;
-      setLives(ev.detail.lives);
-    };
-    window.addEventListener("av:gameover", onGameOver);
-    window.addEventListener("av:scoreupdate", onScoreUpdate);
-    window.addEventListener("av:livesupdate", onLivesUpdate);
-    return () => {
-      window.removeEventListener("av:gameover", onGameOver);
-      window.removeEventListener("av:scoreupdate", onScoreUpdate);
-      window.removeEventListener("av:livesupdate", onLivesUpdate);
-    };
-  }, [isTetris]);
-
-  useEffect(() => {
-    if (!isArkanoid) return;
-    const onGameOver = (e: Event) => {
-      const ev = e as CustomEvent<{ score: number }>;
-      setScore(ev.detail.score);
-      setOver(true);
-    };
-    const onScoreUpdate = (e: Event) => {
-      const ev = e as CustomEvent<{ score: number }>;
-      setScore(ev.detail.score);
-    };
-    const onLivesUpdate = (e: Event) => {
-      const ev = e as CustomEvent<{ lives: number }>;
-      setLives(ev.detail.lives);
-    };
-    window.addEventListener("av:gameover", onGameOver);
-    window.addEventListener("av:scoreupdate", onScoreUpdate);
-    window.addEventListener("av:livesupdate", onLivesUpdate);
-    return () => {
-      window.removeEventListener("av:gameover", onGameOver);
-      window.removeEventListener("av:scoreupdate", onScoreUpdate);
-      window.removeEventListener("av:livesupdate", onLivesUpdate);
-    };
-  }, [isArkanoid]);
-
-  useEffect(() => {
-    if (!isSerpentina) return;
-    const onGameOver = (e: Event) => {
-      const ev = e as CustomEvent<{ score: number }>;
-      setScore(ev.detail.score);
-      setOver(true);
-    };
-    const onScoreUpdate = (e: Event) => {
-      const ev = e as CustomEvent<{ score: number }>;
-      setScore(ev.detail.score);
-    };
-    const onLivesUpdate = (e: Event) => {
-      const ev = e as CustomEvent<{ lives: number }>;
-      setLives(ev.detail.lives);
+      setLives((e as CustomEvent<{ lives: number }>).detail.lives);
     };
     const onLevelUpdate = (e: Event) => {
-      const ev = e as CustomEvent<{ level: number }>;
-      setLevel(ev.detail.level);
+      setLevel((e as CustomEvent<{ level: number }>).detail.level);
     };
     window.addEventListener("av:gameover", onGameOver);
     window.addEventListener("av:scoreupdate", onScoreUpdate);
@@ -260,10 +176,10 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
       window.removeEventListener("av:livesupdate", onLivesUpdate);
       window.removeEventListener("av:levelupdate", onLevelUpdate);
     };
-  }, [isSerpentina]);
+  }, [implemented]);
 
   const endGame = () => {
-    window.AV_SERPENTINA?.pause();
+    avControls(id)?.pause();
     setOver(true);
   };
 
@@ -290,26 +206,13 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
 
   const togglePause = () => {
     const next = !paused;
-    if (isAsteroides) {
-      next ? window.AV_ASTEROIDES?.pause() : window.AV_ASTEROIDES?.resume();
-    }
-    if (isTetris) {
-      next ? window.AV_TETRIS?.pause() : window.AV_TETRIS?.resume();
-    }
-    if (isArkanoid) {
-      next ? window.AV_ARKANOID?.pause() : window.AV_ARKANOID?.resume();
-    }
-    if (isSerpentina) {
-      next ? window.AV_SERPENTINA?.pause() : window.AV_SERPENTINA?.resume();
-    }
+    const ctrl = avControls(id);
+    next ? ctrl?.pause() : ctrl?.resume();
     setPaused(next);
   };
 
   const handleRestart = () => {
-    if (isAsteroides) window.AV_ASTEROIDES?.restart();
-    if (isTetris) window.AV_TETRIS?.restart();
-    if (isArkanoid) window.AV_ARKANOID?.restart();
-    if (isSerpentina) window.AV_SERPENTINA?.restart();
+    avControls(id)?.restart();
     restart();
   };
 
@@ -389,7 +292,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
 
         <div className={`crt${isTetris ? " crt--portrait" : isSerpentina ? " crt--square" : ""}`}>
           <div className="crt-screen" ref={crtScreenRef}>
-            {isAsteroides || isTetris || isArkanoid || isSerpentina ? (
+            {implemented ? (
               <div id="av-skin-wrapper" className={`av-skin-wrapper skin-${skin}`}>
                 <canvas
                   id={
