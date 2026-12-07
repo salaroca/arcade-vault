@@ -1,6 +1,6 @@
 # SPEC 11 — Gamepad neón MK-II para controles táctiles
 
-> **Status:** Draft
+> **Status:** Aprobado
 > **Depends on:** SPEC 10
 > **Date:** 2026-12-07
 > **Objective:** Rediseñar el componente `TouchControls` para que replique visualmente el gamepad neón MK-II de la referencia (D-pad en cruz con glow y hub pulsante, botones A/B circulares con glow y anillos), manteniendo el mapeo de teclas y la arquitectura actuales.
