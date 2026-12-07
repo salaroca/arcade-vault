@@ -24,8 +24,9 @@ const GOAL_W = 2;
 const START_COL = 7;
 
 // Ciclo de inmersión de tortugas
-const TURTLE_VISIBLE = 3000;
-const TURTLE_SUBMERGED = 1500;
+const DEATH_MS = 1000; // parpadeo rojo al morir
+const TURTLE_VISIBLE = 6000;
+const TURTLE_SUBMERGED = 900;
 const TURTLE_CYCLE = TURTLE_VISIBLE + TURTLE_SUBMERGED;
 
 // ---------------------------------------------------------------------------
@@ -132,7 +133,7 @@ function buildLanes(level: number): Lane[] {
 }
 
 function roundTime(level: number): number {
-  return Math.max(7000, 15000 - (level - 1) * 1500);
+  return Math.max(18000, 30000 - (level - 1) * 1500);
 }
 
 export default function FroggerGame({
@@ -200,6 +201,8 @@ export default function FroggerGame({
     let level = 1;
     let score = 0;
     let lives = 3;
+    let dying = false;
+    let deathT = 0;
     let lastScore = -1;
     let lastLevel = -1;
     let over = false;
@@ -255,6 +258,7 @@ export default function FroggerGame({
     };
 
     const killFrog = () => {
+      if (dying) return;
       lives -= 1;
       cb.current.onLivesChange(lives);
       if (lives <= 0) {
@@ -262,7 +266,11 @@ export default function FroggerGame({
         cb.current.onGameOver(score);
         return;
       }
-      resetFrog();
+      // Arranca el parpadeo rojo; la rana se congela y reaparece al acabar
+      dying = true;
+      deathT = 0;
+      frog.animating = false;
+      frog.animT = 0;
     };
 
     const completeRound = () => {
@@ -305,6 +313,16 @@ export default function FroggerGame({
     const colsDelta = (lane: Lane, dt: number) => (lane.speed * lane.dir * (dt / 16.6667)) / CELL;
 
     const update = (dt: number) => {
+      // Muerte: congela la rana en rojo y reaparece tras DEATH_MS
+      if (dying) {
+        deathT += dt;
+        if (deathT >= DEATH_MS) {
+          dying = false;
+          resetFrog();
+        }
+        return;
+      }
+
       // Entidades
       for (const lane of lanes) {
         if (lane.isTurtle) lane.timer += dt;
@@ -472,7 +490,7 @@ export default function FroggerGame({
       const cx = cc * CELL + CELL / 2;
       const cy = cr * CELL + CELL / 2 + hop;
       // patas
-      ctx.fillStyle = PAL.frogLeg;
+      ctx.fillStyle = dying ? "#8a1414" : PAL.frogLeg;
       for (const [dx, dy] of [
         [-11, -9],
         [11, -9],
@@ -484,7 +502,7 @@ export default function FroggerGame({
         ctx.fill();
       }
       // cuerpo
-      ctx.fillStyle = PAL.frog;
+      ctx.fillStyle = dying ? "#ff2a2a" : PAL.frog;
       ctx.beginPath();
       ctx.ellipse(cx, cy, 14, 12, 0, 0, Math.PI * 2);
       ctx.fill();
