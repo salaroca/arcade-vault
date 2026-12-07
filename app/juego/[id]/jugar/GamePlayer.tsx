@@ -341,6 +341,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
           </div>
           <div className="hud-actions">
             <div
+              className="skin-selector"
               style={{
                 display: "flex",
                 gap: 6,
@@ -401,7 +402,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
                           : "av-game-canvas"
                   }
                   width={isTetris ? 300 : isSerpentina ? 480 : 800}
-                  height={isTetris || isSerpentina ? 480 : 600}
+                  height={isTetris ? 600 : isSerpentina ? 480 : 600}
                   style={
                     isTetris
                       ? {
@@ -472,17 +473,29 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
           </div>
         </div>
 
-        {isTouch && <TouchControls gameId={id} external />}
+        {isTouch && <TouchControls gameId={id} />}
 
         <div className="mobile-game-actions">
-          <button className="btn yellow" tabIndex={-1} onClick={togglePause}>
-            {paused ? "REANUDAR" : "PAUSA"}
+          <button className="btn yellow mga-pause" tabIndex={-1} onClick={togglePause}>
+            {paused ? "▶ REANUDAR" : "⏸ PAUSA"}
           </button>
-          <button className="btn magenta" tabIndex={-1} onClick={endGame}>
-            FIN
-          </button>
+          <div className="mga-skin">
+            <select
+              aria-label="Skin"
+              tabIndex={-1}
+              value={skin}
+              onChange={(e) => setSkin(e.target.value as "default" | "neon" | "retro")}
+            >
+              <option value="default">Default</option>
+              <option value="neon">Neon</option>
+              <option value="retro">Retro</option>
+            </select>
+            <span className="mga-skin-chevron" aria-hidden>
+              ⌄
+            </span>
+          </div>
           <button className="btn ghost" tabIndex={-1} onClick={() => router.push(`/juego/${id}`)}>
-            SALIR
+            ← SALIR
           </button>
         </div>
 
