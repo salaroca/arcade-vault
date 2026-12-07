@@ -149,7 +149,12 @@ export default function GameDetail({
             </div>
           </div>
           <div className="detail-actions">
-            <button className="btn xl pulse" onClick={() => router.push(`/juego/${id}/jugar`)}>
+            <button
+              className="btn xl pulse"
+              onClick={() =>
+                router.push(id === "frogger" ? "/games/frogger/play" : `/juego/${id}/jugar`)
+              }
+            >
               ▶ JUGAR AHORA
             </button>
             <button className="btn ghost lg" onClick={() => router.push("/biblioteca")}>

@@ -1407,6 +1407,13 @@ a {
 .crt--portrait {
   width: calc(clamp(300px, calc(100vh - 280px), 800px) * 3 / 4 + 48px);
 }
+/* Frogger: canvas lógico 640×560 = 8:7 */
+.crt--frogger {
+  width: calc(clamp(300px, calc(100vh - 355px), 700px) * 8 / 7 + 48px);
+}
+.crt--frogger .crt-screen {
+  width: calc(clamp(300px, calc(100vh - 355px), 700px) * 8 / 7);
+}
 .crt::before {
   content: "";
   position: absolute;
@@ -1604,6 +1611,23 @@ a {
     width: 100%;
     height: auto;
     aspect-ratio: 1 / 1;
+  }
+
+  /* Frogger: 640×560 = 8:7 */
+  .crt--frogger .crt-screen {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 7;
+  }
+
+  /* Make Frogger canvas fill the crt-screen fully (its default styles center
+     it absolutely with width based on ratio + maxWidth:100%) */
+  #av-frogger-canvas {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    left: 0 !important;
+    transform: none !important;
   }
 }
 
@@ -4277,6 +4301,29 @@ a {
   --g-t-L: #ffb74d;
   --g-t-N: #9e9e9e;
   --g-grid-line: #1a1a2e;
+  /* Frogger */
+  --g-f-goal-bank: #0b3a1e;
+  --g-f-river: #0a1e52;
+  --g-f-safe: #123b1f;
+  --g-f-road: #15161a;
+  --g-f-lane-line: rgba(255, 255, 255, 0.25);
+  --g-f-hedge: #06250f;
+  --g-f-goal-slot: #0f5a2c;
+  --g-f-goal-border: #e7c84a;
+  --g-f-car1: #ff3b57;
+  --g-f-car2: #ffd23b;
+  --g-f-car3: #3bd4ff;
+  --g-f-truck: #9aa0ab;
+  --g-f-truck-cab: #5b6672;
+  --g-f-log: #8a5a2b;
+  --g-f-log-ring: rgba(60, 36, 14, 0.6);
+  --g-f-turtle: #2fae6a;
+  --g-f-turtle-dark: #1c6e43;
+  --g-f-turtle-sub: rgba(120, 200, 160, 0.4);
+  --g-f-frog: #4dff5e;
+  --g-f-frog-leg: #2ecf4a;
+  --g-f-hud-text: #ffffff;
+  --g-f-hud-accent: #ffd23b;
 }
 
 .skin-neon {
@@ -4298,6 +4345,29 @@ a {
   --g-t-L: #ff8800;
   --g-t-N: #666688;
   --g-grid-line: #05010f;
+  /* Frogger */
+  --g-f-goal-bank: #031a2e;
+  --g-f-river: #03122e;
+  --g-f-safe: #04223a;
+  --g-f-road: #0a0318;
+  --g-f-lane-line: rgba(0, 245, 255, 0.35);
+  --g-f-hedge: #021420;
+  --g-f-goal-slot: #0a3a4a;
+  --g-f-goal-border: #00f5ff;
+  --g-f-car1: #ff006e;
+  --g-f-car2: #ffff00;
+  --g-f-car3: #00f5ff;
+  --g-f-truck: #7a86a8;
+  --g-f-truck-cab: #3a4668;
+  --g-f-log: #6a3aa8;
+  --g-f-log-ring: rgba(200, 120, 255, 0.5);
+  --g-f-turtle: #00ff88;
+  --g-f-turtle-dark: #00995a;
+  --g-f-turtle-sub: rgba(0, 255, 136, 0.35);
+  --g-f-frog: #00f5ff;
+  --g-f-frog-leg: #0099cc;
+  --g-f-hud-text: #ffffff;
+  --g-f-hud-accent: #ffff00;
 }
 
 .skin-retro {
@@ -4319,4 +4389,27 @@ a {
   --g-t-L: #f0ad4e;
   --g-t-N: #7a7a5a;
   --g-grid-line: #0d0a00;
+  /* Frogger */
+  --g-f-goal-bank: #1a2200;
+  --g-f-river: #1a1400;
+  --g-f-safe: #221a00;
+  --g-f-road: #1a1200;
+  --g-f-lane-line: rgba(245, 197, 66, 0.3);
+  --g-f-hedge: #0d0a00;
+  --g-f-goal-slot: #3a3000;
+  --g-f-goal-border: #f5c542;
+  --g-f-car1: #e06b2c;
+  --g-f-car2: #f5c542;
+  --g-f-car3: #c49a28;
+  --g-f-truck: #a89a6a;
+  --g-f-truck-cab: #6a5a28;
+  --g-f-log: #8a5a2b;
+  --g-f-log-ring: rgba(60, 36, 14, 0.6);
+  --g-f-turtle: #8bc34a;
+  --g-f-turtle-dark: #5a7a28;
+  --g-f-turtle-sub: rgba(139, 195, 74, 0.35);
+  --g-f-frog: #f5c542;
+  --g-f-frog-leg: #c49a28;
+  --g-f-hud-text: #f5e6b2;
+  --g-f-hud-accent: #f5c542;
 }
