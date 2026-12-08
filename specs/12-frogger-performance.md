@@ -124,3 +124,52 @@ React existente (`score/lives/level/paused/over/skin`).
   valores obsoletos. Mitigación: el patrón `cb.current` existente ya desacopla; mantenerlo.
 - **El profiling podría revelar que el coste no está en React.** Si el paso 1 no confirma la
   hipótesis, reorientar (p.ej. coste del canvas) antes de refactorizar a ciegas.
+
+## Implementación — hallazgos y soluciones aplicadas
+
+Registro de lo encontrado y lo que se cambió realmente, para referencia futura.
+
+### Paso 2 — `score/lives/level` fuera de `useState` (`app/games/frogger/play/page.tsx`)
+
+**Hallazgo:** `score/lives/level` eran `useState` en `FroggerPlayPage`. Cada cambio (muy
+frecuente: un avance de rana suma puntos) re-renderizaba toda la página, incluido el subárbol
+pesado (`.crt`, `<FroggerGame>`, `<TouchControls>`, `.mobile-game-actions`, modal).
+
+**Trampa detectada al implementar:** no basta con mutar el DOM por `ref` si el nodo tiene un hijo
+de texto declarado en el JSX (`<div className="v">{score}</div>`). React reconcilia ese texto en
+cada re-render del padre y **pisaría** la mutación imperativa.
+
+**Solución aplicada:**
+
+- Eliminados los `useState` de `score/lives/level`. El `useState` restante queda limitado a estado
+  puntual: `paused`, `over`, `skin`, `name`, `saved`, `gameKey`, `isTouch`.
+- Los `.v` del HUD (puntuación/vidas/nivel) se renderizan **vacíos** en el JSX
+  (`<div className="v" ref={scoreElRef} />`) para que React no reconcilie su texto.
+- Refs: `scoreElRef`/`livesElRef`/`levelElRef` (nodos DOM) + `scoreValueRef` (número vivo para el
+  modal de game-over y el guardado en Supabase).
+- Callbacks `applyScore`/`applyLives`/`applyLevel` con `useCallback` (deps vacías → estables)
+  escriben `textContent` directo. Resultado: un cambio de stat **no dispara ningún render**.
+- `useEffect` de montaje fija los valores iniciales (`0` / `♥ ♥ ♥` / `01`) porque `onLivesChange`
+  no se emite al montar; `playAgain` los resetea por los mismos callbacks.
+- `handleGameOver` pasa a `useCallback`, guarda el score final en `scoreValueRef` y abre el modal;
+  el modal lee `scoreValueRef.current`; `saveScore` usa `scoreValueRef.current` para Supabase.
+
+### Paso 3 — `memo` en `FroggerGame` (`components/games/FroggerGame.tsx`)
+
+**Hallazgo:** `FroggerGame` no estaba memoizado; se re-ejecutaba en cada re-render del padre
+aunque sus props no cambiaran.
+
+**Solución aplicada:**
+
+- `export default function FroggerGame` → función interna + `export default memo(FroggerGame)`
+  (import `memo` de `react`).
+- Con los callbacks ya estables (Paso 2), `memo` hace bail-out cuando el padre re-renderiza por
+  estado no relacionado (`name`/`saved`). Solo re-renderiza si cambian `paused`/`skin`, y solo se
+  remonta al cambiar `key={gameKey}`.
+- Compatible con el `dynamic(() => import(...))` de la página: `memo()` envuelve el default export
+  que el import resuelve.
+
+### Pendiente
+
+- **Paso 4** (auditar listeners `keydown`/`av:skinchange`, cancelación del rAF y el efecto
+  `cb.current` sin deps) y **Paso 5** (re-perfilar) aún no implementados.
