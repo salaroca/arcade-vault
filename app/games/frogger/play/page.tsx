@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { saveScore as saveScoreToSupabase } from "../../../../lib/supabase/scores";
@@ -13,9 +13,8 @@ const FroggerGame = dynamic(() => import("../../../../components/games/FroggerGa
 export default function FroggerPlayPage() {
   const router = useRouter();
 
-  const [score, setScore] = useState(0);
-  const [lives, setLives] = useState(3);
-  const [level, setLevel] = useState(1);
+  // score/lives/level NO viven en estado React: cualquier setState re-renderizaría todo el
+  // árbol (CRT, canvas, TouchControls). Se actualizan por ref directo al DOM del HUD, sin render.
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [skin, setSkin] = useState<"default" | "neon" | "retro">("default");
@@ -24,6 +23,32 @@ export default function FroggerPlayPage() {
   const [gameKey, setGameKey] = useState(0);
   const [isTouch, setIsTouch] = useState(false);
   const crtScreenRef = useRef<HTMLDivElement>(null);
+
+  // Nodos del HUD que se mutan imperativamente (sin hijo de texto en el JSX, para que React
+  // no reconcilie ni pise estos valores en los re-renders del padre).
+  const scoreElRef = useRef<HTMLDivElement>(null);
+  const livesElRef = useRef<HTMLDivElement>(null);
+  const levelElRef = useRef<HTMLDivElement>(null);
+  // Puntuación numérica viva, para el modal de game-over y el guardado en Supabase.
+  const scoreValueRef = useRef(0);
+
+  const applyScore = useCallback((s: number) => {
+    scoreValueRef.current = s;
+    if (scoreElRef.current) scoreElRef.current.textContent = s.toLocaleString("es-ES");
+  }, []);
+  const applyLives = useCallback((l: number) => {
+    if (livesElRef.current) livesElRef.current.textContent = "♥ ".repeat(l).trim() || "—";
+  }, []);
+  const applyLevel = useCallback((lv: number) => {
+    if (levelElRef.current) levelElRef.current.textContent = String(lv).padStart(2, "0");
+  }, []);
+
+  // Valores iniciales del HUD (lives no se emite al montar; score/level sí, pero evitamos el flash).
+  useEffect(() => {
+    applyScore(0);
+    applyLives(3);
+    applyLevel(1);
+  }, [applyScore, applyLives, applyLevel]);
 
   useEffect(() => {
     const stored = localStorage.getItem("av_player_name");
@@ -48,10 +73,13 @@ export default function FroggerPlayPage() {
     return () => el.removeEventListener("touchmove", prevent);
   }, [isTouch]);
 
-  const handleGameOver = (finalScore: number) => {
-    setScore(finalScore);
-    setOver(true);
-  };
+  const handleGameOver = useCallback(
+    (finalScore: number) => {
+      applyScore(finalScore);
+      setOver(true);
+    },
+    [applyScore]
+  );
 
   const togglePause = () => setPaused((p) => !p);
 
@@ -61,9 +89,9 @@ export default function FroggerPlayPage() {
   };
 
   const playAgain = () => {
-    setScore(0);
-    setLives(3);
-    setLevel(1);
+    applyScore(0);
+    applyLives(3);
+    applyLevel(1);
     setPaused(false);
     setOver(false);
     setSaved(false);
@@ -73,7 +101,7 @@ export default function FroggerPlayPage() {
   const saveScore = () => {
     const finalName = name.trim() || "INVITADO";
     localStorage.setItem("av_player_name", finalName);
-    saveScoreToSupabase("frogger", score, finalName).catch((e) =>
+    saveScoreToSupabase("frogger", scoreValueRef.current, finalName).catch((e) =>
       console.error("[scores] Supabase insert failed:", e)
     );
     setSaved(true);
@@ -91,15 +119,15 @@ export default function FroggerPlayPage() {
           </div>
           <div className="hud-stat">
             <div className="l">Puntuación</div>
-            <div className="v">{score.toLocaleString("es-ES")}</div>
+            <div className="v" ref={scoreElRef} />
           </div>
           <div className="hud-stat lives">
             <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+            <div className="v" ref={livesElRef} />
           </div>
           <div className="hud-stat level">
             <div className="l">Nivel</div>
-            <div className="v">{String(level).padStart(2, "0")}</div>
+            <div className="v" ref={levelElRef} />
           </div>
         </div>
         <div className="hud-actions">
@@ -145,9 +173,9 @@ export default function FroggerPlayPage() {
               key={gameKey}
               paused={paused}
               skin={skin}
-              onScoreChange={setScore}
-              onLivesChange={setLives}
-              onLevelChange={setLevel}
+              onScoreChange={applyScore}
+              onLivesChange={applyLives}
+              onLevelChange={applyLevel}
               onGameOver={handleGameOver}
             />
           )}
@@ -212,7 +240,7 @@ export default function FroggerPlayPage() {
           <div className="modal">
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
-            <div className="final">{score.toLocaleString("es-ES")}</div>
+            <div className="final">{scoreValueRef.current.toLocaleString("es-ES")}</div>
             {!saved ? (
               <div className="input-row">
                 <input
