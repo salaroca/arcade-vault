@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "../../../context/UserContext";
 import { GAMES, IMPLEMENTED } from "../../../data/games";
@@ -40,9 +40,9 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const isArkanoid = id === "arkanoid";
   const isSerpentina = id === "serpentina";
 
-  const [score, setScore] = useState(0);
-  const [lives, setLives] = useState(3);
-  const [level, setLevel] = useState(1);
+  // score/lives/level NO viven en estado React: cualquier setState re-renderizaría todo el árbol
+  // (HUD, CRT, canvas, TouchControls, modal). Se actualizan por ref directo al DOM del HUD, sin
+  // render. Los eventos del canvas traen valores absolutos, así que ráfagas por frame son baratas.
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [name, setName] = useState(user ? user.name : "INVITADO");
@@ -50,6 +50,35 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   const [skin, setSkin] = useState<"default" | "neon" | "retro">("default");
   const [isTouch, setIsTouch] = useState(false);
   const crtScreenRef = useRef<HTMLDivElement>(null);
+
+  // Nodos del HUD mutados imperativamente (sin hijo de texto en el JSX, para que React no
+  // reconcilie ni pise estos valores en los re-renders del padre).
+  const scoreElRef = useRef<HTMLDivElement>(null);
+  const livesElRef = useRef<HTMLDivElement>(null);
+  const levelElRef = useRef<HTMLDivElement>(null);
+  // Valores vivos para el modal/guardado (score) y la lógica demo de no-implementados (level).
+  const scoreValueRef = useRef(0);
+  const levelValueRef = useRef(1);
+
+  const applyScore = useCallback((s: number) => {
+    scoreValueRef.current = s;
+    if (scoreElRef.current) scoreElRef.current.textContent = s.toLocaleString("es-ES");
+  }, []);
+  const applyLives = useCallback((l: number) => {
+    if (livesElRef.current) livesElRef.current.textContent = "♥ ".repeat(l).trim() || "—";
+  }, []);
+  const applyLevel = useCallback((lv: number) => {
+    levelValueRef.current = lv;
+    if (levelElRef.current) levelElRef.current.textContent = String(lv).padStart(2, "0");
+  }, []);
+
+  // Valores iniciales del HUD (los eventos no se emiten al montar; asteroides/arkanoid tampoco
+  // emiten av:levelupdate nunca, así que el nivel inicial debe fijarse aquí).
+  useEffect(() => {
+    applyScore(0);
+    applyLives(3);
+    applyLevel(1);
+  }, [applyScore, applyLives, applyLevel]);
 
   useEffect(() => {
     const wrapper = document.getElementById("av-skin-wrapper");
@@ -75,16 +104,18 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     return () => el.removeEventListener("touchmove", prevent);
   }, [isTouch]);
 
+  // Demo de juegos NO implementados: incrementa score por tick y sube de nivel por umbral.
+  // Escribe vía refs/DOM (no setState) para no re-renderizar en cada tick; comportamiento visual
+  // idéntico al previo (cadencia 220ms, salto de nivel cada ~2500 puntos).
   useEffect(() => {
     if (over || paused || implemented) return;
-    const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
+    const t = setInterval(() => {
+      const next = scoreValueRef.current + Math.floor(10 + Math.random() * 90);
+      applyScore(next);
+      if (next > 0 && next % 2500 < 100) applyLevel(levelValueRef.current + 1);
+    }, 220);
     return () => clearInterval(t);
-  }, [over, paused, implemented]);
-
-  useEffect(() => {
-    if (implemented) return;
-    if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
-  }, [score, implemented]);
+  }, [over, paused, implemented, applyScore, applyLevel]);
 
   useEffect(() => {
     if (!isAsteroides) return;
@@ -154,17 +185,19 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   useEffect(() => {
     if (!implemented) return;
     const onGameOver = (e: Event) => {
-      setScore((e as CustomEvent<{ score: number }>).detail.score);
+      applyScore((e as CustomEvent<{ score: number }>).detail.score);
       setOver(true);
     };
     const onScoreUpdate = (e: Event) => {
-      setScore((e as CustomEvent<{ score: number }>).detail.score);
+      applyScore((e as CustomEvent<{ score: number }>).detail.score);
     };
+    // tetris emite av:livesupdate con detail.lives = level (no tiene vidas); el slot "Vidas" del
+    // HUD muestra ese valor. Mapeo 1:1 intencional, no corregir.
     const onLivesUpdate = (e: Event) => {
-      setLives((e as CustomEvent<{ lives: number }>).detail.lives);
+      applyLives((e as CustomEvent<{ lives: number }>).detail.lives);
     };
     const onLevelUpdate = (e: Event) => {
-      setLevel((e as CustomEvent<{ level: number }>).detail.level);
+      applyLevel((e as CustomEvent<{ level: number }>).detail.level);
     };
     window.addEventListener("av:gameover", onGameOver);
     window.addEventListener("av:scoreupdate", onScoreUpdate);
@@ -176,7 +209,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
       window.removeEventListener("av:livesupdate", onLivesUpdate);
       window.removeEventListener("av:levelupdate", onLevelUpdate);
     };
-  }, [implemented]);
+  }, [implemented, applyScore, applyLives, applyLevel]);
 
   const endGame = () => {
     avControls(id)?.pause();
@@ -184,15 +217,16 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   };
 
   const restart = () => {
-    setScore(0);
-    setLives(3);
-    setLevel(1);
+    applyScore(0);
+    applyLives(3);
+    applyLevel(1);
     setPaused(false);
     setOver(false);
     setSaved(false);
   };
 
   const saveScore = () => {
+    const score = scoreValueRef.current;
     try {
       const all = JSON.parse(localStorage.getItem("av_scores") || "[]");
       all.push({ game: id, score, name, at: Date.now() });
@@ -231,15 +265,15 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
             </div>
             <div className="hud-stat">
               <div className="l">Puntuación</div>
-              <div className="v">{score.toLocaleString("es-ES")}</div>
+              <div className="v" ref={scoreElRef} />
             </div>
             <div className="hud-stat lives">
               <div className="l">Vidas</div>
-              <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+              <div className="v" ref={livesElRef} />
             </div>
             <div className="hud-stat level">
               <div className="l">Nivel</div>
-              <div className="v">{String(level).padStart(2, "0")}</div>
+              <div className="v" ref={levelElRef} />
             </div>
           </div>
           <div className="hud-actions">
@@ -407,7 +441,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
             <div className="modal">
               <h2>FIN DEL JUEGO</h2>
               <div className="final-label">PUNTUACIÓN FINAL</div>
-              <div className="final">{score.toLocaleString("es-ES")}</div>
+              <div className="final">{scoreValueRef.current.toLocaleString("es-ES")}</div>
               {!saved ? (
                 <div className="input-row">
                   <input
