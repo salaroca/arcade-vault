@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 
 // ---- Grid / zonas (0 = fila superior) -------------------------------------
 const COLS = 16;
@@ -136,7 +136,7 @@ function roundTime(level: number): number {
   return Math.max(18000, 30000 - (level - 1) * 1500);
 }
 
-export default function FroggerGame({
+function FroggerGame({
   paused,
   skin = "default",
   onScoreChange,
@@ -677,3 +677,7 @@ export default function FroggerGame({
     </div>
   );
 }
+
+// Memoizado: los re-renders del padre por estado no relacionado (name/saved) no re-ejecutan
+// el componente. Solo re-renderiza al cambiar paused/skin, o se remonta al cambiar su `key`.
+export default memo(FroggerGame);
