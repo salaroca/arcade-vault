@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 type KeyDef = { key: string; code: string; label: string };
 
 type GameConfig = {
@@ -126,7 +128,7 @@ function ActionBtn({ def, letter, variant }: { def: KeyDef; letter: string; vari
   );
 }
 
-export default function TouchControls({ gameId }: { gameId: string; external?: boolean }) {
+function TouchControls({ gameId }: { gameId: string; external?: boolean }) {
   const config = GAME_CONFIGS[gameId];
   if (!config) return null;
 
@@ -156,3 +158,7 @@ export default function TouchControls({ gameId }: { gameId: string; external?: b
     </div>
   );
 }
+
+// gameId es un string estable durante la sesión de juego → memo hace bail-out limpio cuando el
+// padre (GamePlayer) re-renderiza por paused/skin/name.
+export default memo(TouchControls);
