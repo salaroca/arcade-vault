@@ -87,6 +87,12 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     window.dispatchEvent(new Event("av:skinchange"));
   }, [skin]);
 
+  // Con sesión, el nombre de jugador queda fijado al username; se sincroniza cuando la sesión
+  // de Supabase se resuelve (el contexto arranca con user=null y lo rellena tras getUser).
+  useEffect(() => {
+    if (user) setName(user.name);
+  }, [user]);
+
   useEffect(() => {
     setIsTouch(navigator.maxTouchPoints > 0);
   }, []);
@@ -232,7 +238,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
       all.push({ game: id, score, name, at: Date.now() });
       localStorage.setItem("av_scores", JSON.stringify(all));
     } catch {}
-    saveScoreToSupabase(id, score, name).catch((e) =>
+    saveScoreToSupabase(id, score, name, user?.id ?? null).catch((e) =>
       console.error("[scores] Supabase insert failed:", e)
     );
     setSaved(true);
@@ -448,6 +454,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
                     value={name}
                     onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 10))}
                     placeholder="TUS INICIALES"
+                    readOnly={!!user}
                   />
                   <button className="btn yellow" onClick={saveScore}>
                     GUARDAR PUNTUACIÓN
