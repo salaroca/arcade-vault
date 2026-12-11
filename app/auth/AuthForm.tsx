@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+// ≥8 chars, con minúscula, mayúscula, dígito y símbolo (no alfanumérico)
+const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
 export default function AuthForm() {
   const router = useRouter();
   const supabase = createClient();
@@ -21,6 +24,10 @@ export default function AuthForm() {
     setError(null);
 
     if (tab === "in") {
+      if (!pass) {
+        setError("Escribe tu contraseña.");
+        return;
+      }
       setBusy(true);
       const { error } = await supabase.auth.signInWithPassword({
         email,
@@ -36,6 +43,12 @@ export default function AuthForm() {
     }
 
     // tab === "up" → registro
+    if (!PASSWORD_RE.test(pass)) {
+      setError(
+        "La contraseña debe tener mín. 8 caracteres e incluir mayúscula, minúscula, número y símbolo."
+      );
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.signUp({
       email,
