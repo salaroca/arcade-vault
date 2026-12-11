@@ -38,6 +38,7 @@ El proyecto corre **Next.js 16**, donde `middleware.ts` está **deprecado y reno
 - **Guardar puntuación exige sesión.** El invitado puede jugar libremente, pero al terminar el modal muestra "Inicia sesión para guardar tu puntuación" en lugar del input; no se inserta nada en `scores`.
 - En el modal de game-over con sesión: el nombre guardado en `scores` es el `username` del metadata (input **bloqueado**, solo lectura) y se envía además `user_id`.
 - Modo invitado para **jugar** intacto; ninguna ruta queda bloqueada por falta de sesión.
+- **Redirección de `/auth` con sesión activa:** si el usuario ya está logueado, `/auth` lo reenvía a `/biblioteca` **en servidor** (Server Component con `getUser()` + `redirect()`), sin flash del formulario. Es lo único que actúa según la sesión; no se bloquea ninguna otra ruta.
 
 **Fuera (specs futuros):**
 
@@ -123,6 +124,8 @@ Variables de entorno (ya existen `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPAB
 
 11. **Scores con sesión** — En `GamePlayer.tsx` (y la ruta propia de Frogger `app/games/frogger/play`), si hay `user`, el input del modal se precarga con `user.name` y queda `readOnly`/bloqueado; `saveScore` usa ese nombre. Sin sesión, input editable como hoy. Verificar: logueado, el score aparece en el leaderboard con el username; invitado, con el nombre tecleado.
 
+11b. **Redirección de `/auth` logueado** — `app/auth/page.tsx` pasa a Server Component: `getUser()` con el server client y `redirect("/biblioteca")` si hay sesión, antes de renderizar. El formulario se extrae a `app/auth/AuthForm.tsx` (Client Component). Verificar: estando logueado, abrir `/auth` reenvía al vault sin mostrar el formulario (sin flash).
+
 12. **Smoke test integral** — `tsc --noEmit` y `next dev` limpios; recorrer registro→confirmación→login→jugar→guardar→signOut sin errores de consola. Verificar: sin regresiones en Nav, biblioteca, salón ni juegos.
 
 ---
@@ -139,6 +142,7 @@ Variables de entorno (ya existen `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPAB
 - [ ] `Nav.tsx` funciona sin cambios de API: muestra username logueado / "Iniciar Sesión" invitado.
 - [ ] Con sesión, el modal de game-over bloquea el nombre al `username` y el score se guarda con él; sin sesión, nombre libre.
 - [ ] "Jugar como invitado" mantiene el juego y el guardado anónimo operativos; ninguna ruta queda bloqueada por falta de sesión.
+- [ ] Estando logueado, abrir `/auth` redirige a `/biblioteca` sin mostrar el formulario.
 - [ ] `tsc --noEmit` y `npm run lint` sin errores nuevos; `next dev` sin errores de consola.
 
 ---
