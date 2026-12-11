@@ -244,7 +244,8 @@ export default function Auth() {
             <button
               className="btn ghost"
               style={{ width: "100%", marginTop: 10 }}
-              onClick={() => {
+              onClick={async () => {
+                await supabase.auth.signOut();
                 router.push("/biblioteca");
               }}
             >
