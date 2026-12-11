@@ -13,6 +13,7 @@ export default function Auth() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +31,25 @@ export default function Auth() {
         return;
       }
       router.push("/biblioteca");
+      return;
     }
+
+    // tab === "up" → registro
+    setBusy(true);
+    const { error } = await supabase.auth.signUp({
+      email,
+      password: pass,
+      options: {
+        data: { username },
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    setBusy(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setSent(true);
   };
 
   return (
@@ -52,112 +71,148 @@ export default function Auth() {
           </div>
         </div>
 
-        <div className="auth-tabs">
-          <button
-            className={tab === "in" ? "on" : ""}
-            onClick={() => {
-              setTab("in");
-              setError(null);
-            }}
-          >
-            INICIAR SESIÓN
-          </button>
-          <button
-            className={tab === "up" ? "on" : ""}
-            onClick={() => {
-              setTab("up");
-              setError(null);
-            }}
-          >
-            CREAR CUENTA
-          </button>
-        </div>
-
-        <form onSubmit={submit}>
-          {tab === "up" && (
-            <div className="field slide-in">
-              <label>Usuario</label>
-              <input
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="px_kai"
-              />
-            </div>
-          )}
-          <div className="field">
-            <label>Correo</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="jugador@vault.gg"
-            />
-          </div>
-          <div className="field">
-            <label>Contraseña</label>
-            <input
-              type="password"
-              value={pass}
-              onChange={(e) => setPass(e.target.value)}
-              placeholder="••••••••"
-            />
-          </div>
-
-          {error && (
-            <div
+        {sent ? (
+          <div className="fade-in" style={{ textAlign: "center", padding: "12px 0" }}>
+            <div style={{ fontSize: 42, marginBottom: 8 }}>✉️</div>
+            <h3 className="neon-cyan" style={{ marginBottom: 10 }}>
+              REVISA TU CORREO
+            </h3>
+            <p
               className="mono"
               style={{
-                color: "var(--neon-magenta, #ff4da6)",
                 fontSize: 12,
-                marginTop: 4,
+                color: "var(--ink-faint)",
+                lineHeight: 1.6,
                 letterSpacing: "0.04em",
               }}
             >
-              {error}
+              Te enviamos un enlace de confirmación a
+              <br />
+              <strong style={{ color: "var(--ink)" }}>{email}</strong>.
+              <br />
+              Ábrelo para activar tu cuenta.
+            </p>
+            <button
+              className="btn ghost"
+              style={{ width: "100%", marginTop: 16 }}
+              onClick={() => {
+                setSent(false);
+                setTab("in");
+              }}
+            >
+              VOLVER A INICIAR SESIÓN
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="auth-tabs">
+              <button
+                className={tab === "in" ? "on" : ""}
+                onClick={() => {
+                  setTab("in");
+                  setError(null);
+                }}
+              >
+                INICIAR SESIÓN
+              </button>
+              <button
+                className={tab === "up" ? "on" : ""}
+                onClick={() => {
+                  setTab("up");
+                  setError(null);
+                }}
+              >
+                CREAR CUENTA
+              </button>
             </div>
-          )}
 
-          <button
-            className="btn lg"
-            type="submit"
-            disabled={busy}
-            style={{ width: "100%", marginTop: 8 }}
-          >
-            {tab === "in" ? (busy ? "ENTRANDO…" : "ENTRAR AL VAULT") : "CREAR Y JUGAR"}
-          </button>
-        </form>
+            <form onSubmit={submit}>
+              {tab === "up" && (
+                <div className="field slide-in">
+                  <label>Usuario</label>
+                  <input
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="px_kai"
+                  />
+                </div>
+              )}
+              <div className="field">
+                <label>Correo</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="jugador@vault.gg"
+                />
+              </div>
+              <div className="field">
+                <label>Contraseña</label>
+                <input
+                  type="password"
+                  value={pass}
+                  onChange={(e) => setPass(e.target.value)}
+                  placeholder="••••••••"
+                />
+              </div>
 
-        <button
-          className="btn ghost"
-          style={{ width: "100%", marginTop: 10 }}
-          onClick={() => {
-            router.push("/biblioteca");
-          }}
-        >
-          JUGAR COMO INVITADO
-        </button>
+              {error && (
+                <div
+                  className="mono"
+                  style={{
+                    color: "var(--neon-magenta, #ff4da6)",
+                    fontSize: 12,
+                    marginTop: 4,
+                    letterSpacing: "0.04em",
+                  }}
+                >
+                  {error}
+                </div>
+              )}
 
-        <div className="auth-divider">O CONTINÚA CON</div>
-        <div className="social">
-          <button className="btn ghost" type="button">
-            ◆ GOOGLE
-          </button>
-          <button className="btn ghost" type="button">
-            ▣ GITHUB
-          </button>
-        </div>
+              <button
+                className="btn lg"
+                type="submit"
+                disabled={busy}
+                style={{ width: "100%", marginTop: 8 }}
+              >
+                {tab === "in" ? (busy ? "ENTRANDO…" : "ENTRAR AL VAULT") : "CREAR Y JUGAR"}
+              </button>
+            </form>
 
-        <div
-          style={{
-            marginTop: 18,
-            textAlign: "center",
-            fontSize: 11,
-            color: "var(--ink-faint)",
-            letterSpacing: "0.1em",
-          }}
-        >
-          AL ENTRAR ACEPTAS LOS TÉRMINOS DEL SALÓN ARCADE
-        </div>
+            <button
+              className="btn ghost"
+              style={{ width: "100%", marginTop: 10 }}
+              onClick={() => {
+                router.push("/biblioteca");
+              }}
+            >
+              JUGAR COMO INVITADO
+            </button>
+
+            <div className="auth-divider">O CONTINÚA CON</div>
+            <div className="social">
+              <button className="btn ghost" type="button">
+                ◆ GOOGLE
+              </button>
+              <button className="btn ghost" type="button">
+                ▣ GITHUB
+              </button>
+            </div>
+
+            <div
+              style={{
+                marginTop: 18,
+                textAlign: "center",
+                fontSize: 11,
+                color: "var(--ink-faint)",
+                letterSpacing: "0.1em",
+              }}
+            >
+              AL ENTRAR ACEPTAS LOS TÉRMINOS DEL SALÓN ARCADE
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
