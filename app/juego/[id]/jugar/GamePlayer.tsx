@@ -45,7 +45,9 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
   // render. Los eventos del canvas traen valores absolutos, así que ráfagas por frame son baratas.
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
-  const [name, setName] = useState(user ? user.name : "INVITADO");
+  // Nombre de invitado (editable); con sesión manda siempre el username.
+  const [name, setName] = useState("INVITADO");
+  const playerName = user ? user.name : name;
   const [saved, setSaved] = useState(false);
   const [skin, setSkin] = useState<"default" | "neon" | "retro">("default");
   const [isTouch, setIsTouch] = useState(false);
@@ -86,12 +88,6 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     wrapper.className = (wrapper.className.replace(/skin-\S+/, "").trim() + ` skin-${skin}`).trim();
     window.dispatchEvent(new Event("av:skinchange"));
   }, [skin]);
-
-  // Con sesión, el nombre de jugador queda fijado al username; se sincroniza cuando la sesión
-  // de Supabase se resuelve (el contexto arranca con user=null y lo rellena tras getUser).
-  useEffect(() => {
-    if (user) setName(user.name);
-  }, [user]);
 
   useEffect(() => {
     setIsTouch(navigator.maxTouchPoints > 0);
@@ -235,10 +231,10 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
     const score = scoreValueRef.current;
     try {
       const all = JSON.parse(localStorage.getItem("av_scores") || "[]");
-      all.push({ game: id, score, name, at: Date.now() });
+      all.push({ game: id, score, name: playerName, at: Date.now() });
       localStorage.setItem("av_scores", JSON.stringify(all));
     } catch {}
-    saveScoreToSupabase(id, score, name, user?.id ?? null).catch((e) =>
+    saveScoreToSupabase(id, score, playerName, user?.id ?? null).catch((e) =>
       console.error("[scores] Supabase insert failed:", e)
     );
     setSaved(true);
@@ -266,7 +262,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
             <div className="hud-stat">
               <div className="l">Jugador</div>
               <div className="v" style={{ color: "var(--ink)" }}>
-                {name}
+                {playerName}
               </div>
             </div>
             <div className="hud-stat">
@@ -451,7 +447,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
               {!saved ? (
                 <div className="input-row">
                   <input
-                    value={name}
+                    value={playerName}
                     onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 10))}
                     placeholder="TUS INICIALES"
                     readOnly={!!user}

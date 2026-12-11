@@ -21,6 +21,7 @@ export default function FroggerPlayPage() {
   const [over, setOver] = useState(false);
   const [skin, setSkin] = useState<"default" | "neon" | "retro">("default");
   const [name, setName] = useState("INVITADO");
+  const playerName = user ? user.name : name;
   const [saved, setSaved] = useState(false);
   const [gameKey, setGameKey] = useState(0);
   const [isTouch, setIsTouch] = useState(false);
@@ -56,11 +57,6 @@ export default function FroggerPlayPage() {
     if (user) return; // con sesión manda el username, no el nombre de invitado guardado
     const stored = localStorage.getItem("av_player_name");
     if (stored) setName(stored);
-  }, [user]);
-
-  // Con sesión, el nombre queda fijado al username al resolverse la sesión de Supabase.
-  useEffect(() => {
-    if (user) setName(user.name);
   }, [user]);
 
   useEffect(() => {
@@ -107,7 +103,7 @@ export default function FroggerPlayPage() {
   };
 
   const saveScore = () => {
-    const finalName = user ? user.name : name.trim() || "INVITADO";
+    const finalName = playerName.trim() || "INVITADO";
     if (!user) localStorage.setItem("av_player_name", finalName);
     saveScoreToSupabase("frogger", scoreValueRef.current, finalName, user?.id ?? null).catch((e) =>
       console.error("[scores] Supabase insert failed:", e)
@@ -122,7 +118,7 @@ export default function FroggerPlayPage() {
           <div className="hud-stat">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
-              {name}
+              {playerName}
             </div>
           </div>
           <div className="hud-stat">
@@ -252,7 +248,7 @@ export default function FroggerPlayPage() {
             {!saved ? (
               <div className="input-row">
                 <input
-                  value={name}
+                  value={playerName}
                   onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 10))}
                   placeholder="TUS INICIALES"
                   readOnly={!!user}
