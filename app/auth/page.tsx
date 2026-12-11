@@ -12,6 +12,7 @@ export default function Auth() {
   const [pass, setPass] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -50,6 +51,23 @@ export default function Auth() {
       return;
     }
     setSent(true);
+  };
+
+  const forgot = async () => {
+    setError(null);
+    setNotice(null);
+    if (!email) {
+      setError("Escribe tu correo para recuperar la contraseña.");
+      return;
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/reset`,
+    });
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setNotice("Te enviamos un enlace para restablecer la contraseña.");
   };
 
   const oauth = async (provider: "google" | "github") => {
@@ -164,6 +182,40 @@ export default function Auth() {
                   placeholder="••••••••"
                 />
               </div>
+
+              {tab === "in" && (
+                <button
+                  type="button"
+                  onClick={forgot}
+                  className="mono"
+                  style={{
+                    background: "none",
+                    border: "none",
+                    padding: 0,
+                    cursor: "pointer",
+                    fontSize: 11,
+                    color: "var(--ink-faint)",
+                    letterSpacing: "0.06em",
+                    textAlign: "left",
+                  }}
+                >
+                  ¿Olvidaste tu contraseña?
+                </button>
+              )}
+
+              {notice && (
+                <div
+                  className="mono"
+                  style={{
+                    color: "var(--neon-cyan, #32e6e6)",
+                    fontSize: 12,
+                    marginTop: 4,
+                    letterSpacing: "0.04em",
+                  }}
+                >
+                  {notice}
+                </div>
+              )}
 
               {error && (
                 <div
