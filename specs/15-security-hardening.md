@@ -1,6 +1,6 @@
 # SPEC 15 — Endurecimiento de seguridad (RLS, políticas de Auth, validación de contraseña, headers)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04 (supabase-integration), SPEC 06 (leaderboard-supabase), SPEC 14 (auth-supabase)
 > **Fecha:** 2026-12-11
 > **Objetivo (una frase):** Endurecer la seguridad de la plataforma: RLS en `scores`, políticas de Auth, validación de contraseña y headers en Next.js.
