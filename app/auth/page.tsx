@@ -2,20 +2,35 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "../context/UserContext";
+import { createClient } from "@/lib/supabase/client";
 
 export default function Auth() {
   const router = useRouter();
-  const { login, signOut } = useUser();
+  const supabase = createClient();
   const [tab, setTab] = useState<"in" | "up">("in");
   const [username, setUsername] = useState("");
   const [pass, setPass] = useState("");
   const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    login({ name: (username || "PLAYER1").toUpperCase().slice(0, 10) });
-    router.push("/biblioteca");
+    setError(null);
+
+    if (tab === "in") {
+      setBusy(true);
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password: pass,
+      });
+      setBusy(false);
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      router.push("/biblioteca");
+    }
   };
 
   return (
@@ -40,38 +55,44 @@ export default function Auth() {
         <div className="auth-tabs">
           <button
             className={tab === "in" ? "on" : ""}
-            onClick={() => setTab("in")}
+            onClick={() => {
+              setTab("in");
+              setError(null);
+            }}
           >
             INICIAR SESIÓN
           </button>
           <button
             className={tab === "up" ? "on" : ""}
-            onClick={() => setTab("up")}
+            onClick={() => {
+              setTab("up");
+              setError(null);
+            }}
           >
             CREAR CUENTA
           </button>
         </div>
 
         <form onSubmit={submit}>
-          <div className="field">
-            <label>Usuario</label>
-            <input
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="px_kai"
-            />
-          </div>
           {tab === "up" && (
             <div className="field slide-in">
-              <label>Correo electrónico</label>
+              <label>Usuario</label>
               <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="jugador@vault.gg"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="px_kai"
               />
             </div>
           )}
+          <div className="field">
+            <label>Correo</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="jugador@vault.gg"
+            />
+          </div>
           <div className="field">
             <label>Contraseña</label>
             <input
@@ -81,12 +102,28 @@ export default function Auth() {
               placeholder="••••••••"
             />
           </div>
+
+          {error && (
+            <div
+              className="mono"
+              style={{
+                color: "var(--neon-magenta, #ff4da6)",
+                fontSize: 12,
+                marginTop: 4,
+                letterSpacing: "0.04em",
+              }}
+            >
+              {error}
+            </div>
+          )}
+
           <button
             className="btn lg"
             type="submit"
+            disabled={busy}
             style={{ width: "100%", marginTop: 8 }}
           >
-            {tab === "in" ? "ENTRAR AL VAULT" : "CREAR Y JUGAR"}
+            {tab === "in" ? (busy ? "ENTRANDO…" : "ENTRAR AL VAULT") : "CREAR Y JUGAR"}
           </button>
         </form>
 
@@ -94,7 +131,6 @@ export default function Auth() {
           className="btn ghost"
           style={{ width: "100%", marginTop: 10 }}
           onClick={() => {
-            signOut();
             router.push("/biblioteca");
           }}
         >
@@ -104,10 +140,10 @@ export default function Auth() {
         <div className="auth-divider">O CONTINÚA CON</div>
         <div className="social">
           <button className="btn ghost" type="button">
-            ◆  GOOGLE
+            ◆ GOOGLE
           </button>
           <button className="btn ghost" type="button">
-            ▣  GITHUB
+            ▣ GITHUB
           </button>
         </div>
 
