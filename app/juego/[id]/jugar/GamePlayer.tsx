@@ -444,20 +444,27 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
               <h2>FIN DEL JUEGO</h2>
               <div className="final-label">PUNTUACIÓN FINAL</div>
               <div className="final">{scoreValueRef.current.toLocaleString("es-ES")}</div>
-              {!saved ? (
+              {saved ? (
+                <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+              ) : user ? (
                 <div className="input-row">
                   <input
                     value={playerName}
                     onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 10))}
                     placeholder="TUS INICIALES"
-                    readOnly={!!user}
+                    readOnly
                   />
                   <button className="btn yellow" onClick={saveScore}>
                     GUARDAR PUNTUACIÓN
                   </button>
                 </div>
               ) : (
-                <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+                <div className="login-to-save">
+                  <p>Inicia sesión para guardar tu puntuación</p>
+                  <button className="btn yellow" onClick={() => router.push("/auth")}>
+                    INICIAR SESIÓN
+                  </button>
+                </div>
               )}
               <div className="actions">
                 <button className="btn" onClick={handleRestart}>
