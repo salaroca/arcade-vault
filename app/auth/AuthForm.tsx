@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { PASSWORD_RE } from "@/lib/auth/password";
 
-export default function AuthForm() {
+export default function AuthForm({ initialError = null }: { initialError?: string | null }) {
   const router = useRouter();
   const supabase = createClient();
   const [tab, setTab] = useState<"in" | "up">("in");
   const [username, setUsername] = useState("");
   const [pass, setPass] = useState("");
   const [email, setEmail] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
