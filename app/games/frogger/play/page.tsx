@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { saveScore as saveScoreToSupabase } from "../../../../lib/supabase/scores";
+import { saveScoreAction } from "../../../../lib/supabase/scores-actions";
 import { useUser } from "../../../context/UserContext";
 import TouchControls from "../../../components/TouchControls";
 
@@ -105,7 +105,7 @@ export default function FroggerPlayPage() {
   const saveScore = () => {
     const finalName = playerName.trim() || "INVITADO";
     if (!user) localStorage.setItem("av_player_name", finalName);
-    saveScoreToSupabase("frogger", scoreValueRef.current, finalName, user?.id ?? null).catch((e) =>
+    saveScoreAction("frogger", scoreValueRef.current).catch((e) =>
       console.error("[scores] Supabase insert failed:", e)
     );
     setSaved(true);

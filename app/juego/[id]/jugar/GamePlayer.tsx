@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback, type ReactNode } from "react"
 import { useRouter } from "next/navigation";
 import { useUser } from "../../../context/UserContext";
 import { GAMES, IMPLEMENTED } from "../../../data/games";
-import { saveScore as saveScoreToSupabase } from "../../../../lib/supabase/scores";
+import { saveScoreAction } from "../../../../lib/supabase/scores-actions";
 import TouchControls from "../../../components/TouchControls";
 
 interface AVGameControls {
@@ -234,9 +234,7 @@ export default function GamePlayer({ id, leaderboard }: { id: string; leaderboar
       all.push({ game: id, score, name: playerName, at: Date.now() });
       localStorage.setItem("av_scores", JSON.stringify(all));
     } catch {}
-    saveScoreToSupabase(id, score, playerName, user?.id ?? null).catch((e) =>
-      console.error("[scores] Supabase insert failed:", e)
-    );
+    saveScoreAction(id, score).catch((e) => console.error("[scores] Supabase insert failed:", e));
     setSaved(true);
   };
 

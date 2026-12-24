@@ -11,10 +11,8 @@ export async function GET(request: NextRequest) {
     if (!error) {
       return NextResponse.redirect(`${origin}/biblioteca`);
     }
-    return NextResponse.redirect(`${origin}/auth?error=${encodeURIComponent(error.message)}`);
+    return NextResponse.redirect(`${origin}/auth?error=auth_callback_failed`);
   }
 
-  return NextResponse.redirect(
-    `${origin}/auth?error=${encodeURIComponent("No se recibió el código de confirmación")}`
-  );
+  return NextResponse.redirect(`${origin}/auth?error=missing_code`);
 }

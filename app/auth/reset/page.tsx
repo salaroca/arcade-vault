@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { PASSWORD_RE } from "@/lib/auth/password";
 
 export default function ResetPassword() {
   const router = useRouter();
@@ -14,6 +15,12 @@ export default function ResetPassword() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!PASSWORD_RE.test(pass)) {
+      setError(
+        "La contraseña debe tener mín. 8 caracteres e incluir mayúscula, minúscula, número y símbolo."
+      );
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: pass });
     setBusy(false);
@@ -51,6 +58,8 @@ export default function ResetPassword() {
               value={pass}
               onChange={(e) => setPass(e.target.value)}
               placeholder="••••••••"
+              required
+              autoComplete="new-password"
             />
           </div>
 

@@ -3,18 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { PASSWORD_RE } from "@/lib/auth/password";
 
-// ≥8 chars, con minúscula, mayúscula, dígito y símbolo (no alfanumérico)
-const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
-
-export default function AuthForm() {
+export default function AuthForm({ initialError = null }: { initialError?: string | null }) {
   const router = useRouter();
   const supabase = createClient();
   const [tab, setTab] = useState<"in" | "up">("in");
   const [username, setUsername] = useState("");
   const [pass, setPass] = useState("");
   const [email, setEmail] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -174,6 +172,8 @@ export default function AuthForm() {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="px_kai"
+                    required
+                    autoComplete="username"
                   />
                 </div>
               )}
@@ -184,6 +184,8 @@ export default function AuthForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="jugador@vault.gg"
+                  required
+                  autoComplete="email"
                 />
               </div>
               <div className="field">
@@ -193,6 +195,8 @@ export default function AuthForm() {
                   value={pass}
                   onChange={(e) => setPass(e.target.value)}
                   placeholder="••••••••"
+                  required
+                  autoComplete={tab === "up" ? "new-password" : "current-password"}
                 />
               </div>
 
