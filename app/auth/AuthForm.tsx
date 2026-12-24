@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-
-// ≥8 chars, con minúscula, mayúscula, dígito y símbolo (no alfanumérico)
-const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+import { PASSWORD_RE } from "@/lib/auth/password";
 
 export default function AuthForm() {
   const router = useRouter();
