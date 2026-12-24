@@ -58,6 +58,8 @@ export default function ResetPassword() {
               value={pass}
               onChange={(e) => setPass(e.target.value)}
               placeholder="••••••••"
+              required
+              autoComplete="new-password"
             />
           </div>
 

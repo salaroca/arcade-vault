@@ -172,6 +172,8 @@ export default function AuthForm({ initialError = null }: { initialError?: strin
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="px_kai"
+                    required
+                    autoComplete="username"
                   />
                 </div>
               )}
@@ -182,6 +184,8 @@ export default function AuthForm({ initialError = null }: { initialError?: strin
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="jugador@vault.gg"
+                  required
+                  autoComplete="email"
                 />
               </div>
               <div className="field">
@@ -191,6 +195,8 @@ export default function AuthForm({ initialError = null }: { initialError?: strin
                   value={pass}
                   onChange={(e) => setPass(e.target.value)}
                   placeholder="••••••••"
+                  required
+                  autoComplete={tab === "up" ? "new-password" : "current-password"}
                 />
               </div>
 
