@@ -1,6 +1,6 @@
 # SPEC 16 — Endurecimiento de autenticación (reset, callback, scores server-side, atributos de formulario)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 14 (auth-supabase), SPEC 15 (security-hardening)
 > **Fecha:** 2026-12-24
 > **Objetivo (una frase):** Cerrar los huecos de seguridad de auth que quedaron tras SPEC 15 — validar la contraseña en el reset, no filtrar errores internos de Supabase en el callback, derivar el `user_id` del score en servidor y endurecer los atributos HTML de los formularios.
