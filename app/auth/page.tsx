@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AuthForm from "./AuthForm";
@@ -9,11 +10,17 @@ const ERROR_MESSAGES: Record<string, string> = {
 };
 const GENERIC_ERROR = "No se pudo completar la operación. Inténtalo de nuevo.";
 
-export default async function Auth({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
+type AuthProps = { searchParams: Promise<{ error?: string }> };
+
+export default function Auth({ searchParams }: AuthProps) {
+  return (
+    <Suspense fallback={null}>
+      <AuthContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function AuthContent({ searchParams }: AuthProps) {
   // Si ya hay sesión, /auth no tiene sentido: redirige en servidor (sin flash del formulario).
   const supabase = await createClient();
   const {
