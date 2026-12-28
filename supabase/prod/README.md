@@ -1,6 +1,6 @@
 # Puesta en marcha de Supabase producción
 
-Lo ejecuta **una persona** desde el dashboard. Claude solo tiene acceso a dev.
+Lo ejecuta **una persona** desde el dashboard. Claude trabaja en dev; en prod solo puede leer `games` y `scores` (ver [Lectura para Claude](#lectura-para-claude-opcional)).
 
 - `<PROD_URL>`: URL pública de la app (pendiente de elegir hosting).
 - `<PROD_REF>`: ref del proyecto Supabase de prod.
@@ -23,7 +23,7 @@ SQL Editor de prod. **Comprueba antes el nombre del proyecto.** Un archivo cada 
 - [ ] `03_verify.sql`: las 11 filas deben decir `OK`.
 - [ ] Security Advisor sin avisos inesperados.
 
-`03_verify.sql` es para justo después de la carga: en cuanto haya scores, o si cambian los juegos o las políticas, alguna fila dará `FAIL`.
+`03_verify.sql` es para justo después de la carga: en cuanto haya scores, o si cambian los juegos o las políticas, alguna fila dará `FAIL`. Tras `04_claude_readonly.sql`, el check 4 da `FAIL` por sus 2 políticas `*_select_readonly`: es lo esperado.
 
 ## 3. Auth
 
@@ -72,6 +72,16 @@ Variables solo en el panel del hosting:
 - [ ] Google y GitHub
 - [ ] Jugar con sesión, guardar score y verlo en `/salon`
 - [ ] Ese score tiene `user_id` en prod y no aparece en dev
+
+## Lectura para Claude (opcional)
+
+`04_claude_readonly.sql` crea el rol `app_readonly` (permisos) y el usuario `claude_readonly` (login, contraseña propia). No usa la contraseña de la BD. Para revocarlo, ver el final del archivo.
+
+- Conexión: `~/.pg_service.conf`, servicio `arcade_prod_ro` (transaction pooler, puerto 6543).
+- Contraseña: solo en `~/.pgpass` (permisos 600). Nunca en el repo ni en el chat.
+- Tras cambiar la contraseña, el pooler puede rechazarla un rato: espera y reintenta.
+- Las tablas nuevas no son visibles sin `grant select` y política para `app_readonly`.
+- [ ] Pendiente: descargar el certificado (Database Settings → SSL) y pasar de `sslmode=require` a `verify-full` con `sslrootcert`.
 
 ## Cambios posteriores
 
