@@ -1,12 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useUser } from "../context/UserContext";
 
+// usePathname suspende al prerenderizar rutas con params dinámicos (/juego/[id]):
+// el fallback pinta el mismo nav sin enlace activo.
 export default function Nav() {
+  return (
+    <Suspense fallback={<NavView pathname="" />}>
+      <NavWithPathname />
+    </Suspense>
+  );
+}
+
+function NavWithPathname() {
+  return <NavView pathname={usePathname()} />;
+}
+
+function NavView({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
   const router = useRouter();
   const { user, signOut } = useUser();
 

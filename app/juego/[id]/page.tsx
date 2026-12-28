@@ -3,7 +3,17 @@ import GameDetail from "./GameDetail";
 import Leaderboard from "../../components/Leaderboard";
 import { getGameStats } from "../../../lib/supabase/scores-server";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+type PageProps = { params: Promise<{ id: string }> };
+
+export default function Page({ params }: PageProps) {
+  return (
+    <Suspense fallback={<div className="lb-empty">CARGANDO…</div>}>
+      <GameDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function GameDetailContent({ params }: PageProps) {
   const { id } = await params;
   const stats = await getGameStats(id);
   return (

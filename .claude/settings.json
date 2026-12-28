@@ -1,4 +1,13 @@
 {
+  "permissions": {
+    "deny": [
+      "Bash(supabase *)",
+      "Bash(npx supabase *)",
+      "Bash(vercel *)",
+      "Bash(npx vercel *)",
+      "Read(./.env.production*)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
