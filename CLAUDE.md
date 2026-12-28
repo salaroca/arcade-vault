@@ -67,13 +67,17 @@ Dos patrones conviven:
 
 ## Entornos Supabase
 
-- **Dev**: único proyecto al que accede Claude (MCP, `project_ref` en `.mcp.json`).
-- **Prod**: Claude no tiene ni debe pedir acceso ni credenciales. Lo gestiona el usuario desde el dashboard; guía en `supabase/prod/README.md`.
+- **Dev**: proyecto de trabajo de Claude y único accesible por MCP (`project_ref` en `.mcp.json`).
+- **Prod**: lo gestiona el usuario desde el dashboard; guía en `supabase/prod/README.md`. Claude solo puede leer `games` y `scores`, y solo cuando el usuario lo pida:
+  - Único acceso: `/opt/homebrew/opt/libpq/bin/psql -X -w "service=arcade_prod_ro" -c "select ..."` (usuario `claude_readonly`).
+  - Solo `SELECT`. Nunca escribir, desactivar `default_transaction_read_only` ni usar otro usuario.
+  - Nunca mostrar `~/.pgpass` ni pedir credenciales. El MCP sigue apuntando solo a dev.
 - **Toda modificación de la BD de dev va por migración, sin excepciones**: esquema, RLS, grants, funciones, índices y datos de catálogo (ej. filas de `games`).
   1. Escribir el SQL en `supabase/migrations/<version>_<nombre>.sql`.
   2. Aplicar ese mismo SQL en dev con `mcp__supabase__apply_migration` (`name` = `<nombre>`).
   3. `mcp__supabase__list_migrations` → renombrar el archivo con la `version` registrada, para que repo y dev coincidan.
   4. El usuario ejecuta el archivo en prod.
+- Excepción: `supabase/prod/04_claude_readonly.sql` (rol y usuario de lectura) existe solo en prod y no va por migración.
 - `mcp__supabase__execute_sql`: **solo lectura** (`SELECT`). Nunca DDL ni `INSERT`/`UPDATE`/`DELETE`. Tampoco cambios desde el dashboard de dev.
 - No editar una migración ya aplicada: corregir con otra nueva.
 - Las migraciones deben valer para prod: sin datos de prueba ni IDs exclusivos de dev.
