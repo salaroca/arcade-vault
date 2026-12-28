@@ -65,6 +65,20 @@ Dos patrones conviven:
 
 `Leaderboard.tsx` acepta `gameId` y muestra scores reales desde Supabase (server component via `scores-server.ts`). Para juegos no implementados se usan scores generados con `seededScores()` de `games.ts`.
 
+## Entornos Supabase
+
+- **Dev**: único proyecto al que accede Claude (MCP, `project_ref` en `.mcp.json`).
+- **Prod**: Claude no tiene ni debe pedir acceso ni credenciales. Lo gestiona el usuario desde el dashboard; guía en `supabase/prod/README.md`.
+- **Toda modificación de la BD de dev va por migración, sin excepciones**: esquema, RLS, grants, funciones, índices y datos de catálogo (ej. filas de `games`).
+  1. Escribir el SQL en `supabase/migrations/<version>_<nombre>.sql`.
+  2. Aplicar ese mismo SQL en dev con `mcp__supabase__apply_migration` (`name` = `<nombre>`).
+  3. `mcp__supabase__list_migrations` → renombrar el archivo con la `version` registrada, para que repo y dev coincidan.
+  4. El usuario ejecuta el archivo en prod.
+- `mcp__supabase__execute_sql`: **solo lectura** (`SELECT`). Nunca DDL ni `INSERT`/`UPDATE`/`DELETE`. Tampoco cambios desde el dashboard de dev.
+- No editar una migración ya aplicada: corregir con otra nueva.
+- Las migraciones deben valer para prod: sin datos de prueba ni IDs exclusivos de dev.
+- Base de prod: `supabase/prod/01_schema.sql` + `02_data.sql` (ya incluyen todo hasta `20261228171052_harden_scores`, esta inclusive). En prod solo se ejecutan las posteriores.
+
 ## Workflow
 
 This project uses **spec-driven design** via `/spec` and `/spec-impl` skills. Features should be specced before implementation. Specs se guardan en `specs/` con numeración secuencial (ya van hasta `13-gameplayer-performance.md`); las variantes de diseño de juegos generadas por `game-jam` viven en `specs/game-jam/<id>/`.

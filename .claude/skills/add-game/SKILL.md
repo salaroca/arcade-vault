@@ -348,40 +348,21 @@ Verificar: `tsc --noEmit` sin errores.
 
 ### Paso 6 — Supabase: tabla `scores` y registro en `games`
 
-**6a — Tabla `scores`** — Comprobar con `mcp__supabase__list_tables` si ya existe.
+**6a — Tabla `scores`** — Comprobar con `mcp__supabase__list_tables` que existe. No crearla ni tocar sus políticas; si falta, parar y avisar al usuario.
 
-Si ya existe, saltar la migración DDL.
+**6b — Registro en la tabla `games`** — Siempre mediante migración, nunca con `execute_sql` (ver "Entornos Supabase" en `CLAUDE.md`).
 
-Si no existe, aplicar:
-
-```sql
-CREATE TABLE IF NOT EXISTS scores (
-  id          uuid        DEFAULT gen_random_uuid() PRIMARY KEY,
-  game        text        NOT NULL,
-  player_name text        NOT NULL,
-  score       integer     NOT NULL,
-  user_id     uuid        REFERENCES auth.users(id) ON DELETE SET NULL,
-  created_at  timestamptz DEFAULT now()
-);
-
-ALTER TABLE scores ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "scores_select_authenticated"
-  ON scores FOR SELECT TO authenticated USING (true);
-
-CREATE POLICY "scores_insert_anon"
-  ON scores FOR INSERT TO anon, authenticated WITH CHECK (true);
-```
-
-**6b — Registro en la tabla `games`** — Insertar siempre una fila con el id y título del nuevo juego:
+Crear `supabase/migrations/<version>_add_game_<id>.sql` (`<id>` con `_` en vez de `-` en el nombre del archivo):
 
 ```sql
-INSERT INTO games (id, title)
-VALUES ('<id>', '<TITLE>')
-ON CONFLICT (id) DO NOTHING;
+insert into public.games (id, title)
+values ('<id>', '<TITLE>')
+on conflict (id) do nothing;
 ```
 
-Verificar: `SELECT * FROM games WHERE id = '<id>'` devuelve la fila.
+Aplicar ese mismo SQL con `mcp__supabase__apply_migration` y renombrar el archivo con la `version` que devuelva `mcp__supabase__list_migrations`.
+
+Verificar: `SELECT * FROM games WHERE id = '<id>'` devuelve la fila. Avisar al usuario de que la migración queda pendiente en prod.
 
 ### Paso 7 — Smoke test
 
